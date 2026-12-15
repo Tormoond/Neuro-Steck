@@ -2,7 +2,7 @@
 
 Vite + HTML partials + plain CSS + plain JavaScript + three.js + GSAP
 ScrollTrigger. See `structure.md` for the architecture rules.
-Vol.1 (video intro) lives in the `main` branch.
+Vol.1 (video intro) is kept in the history: commit `76544cd`.
 
 ## How it works
 

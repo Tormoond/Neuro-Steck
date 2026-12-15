@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/x-icon" href="./img/favicon.png" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/modern-normalize/2.0.0/modern-normalize.min.css"
+    />
+    <title>Neuro-Steck — The future is here</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+    <noscript>
+      <style>
+        .intro { display: none; }
+        body.is-intro { overflow: auto; }
+        body.is-intro .site { visibility: visible; }
+      </style>
+    </noscript>
+  </head>
+  <body class="is-intro">
+    <load src="partials/intro.html" />
+
+    <div class="site js-site" aria-hidden="true">
+      <load src="partials/header.html" />
+      <main>
+        <load src="partials/hero.html" />
+        <load src="partials/about.html" />
+      </main>
+      <load src="partials/footer.html" />
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+:root {
+  /* warm gold: dark space, amber → gold → warm white */
+  --background: #0a0806;
+  --surface: rgb(24 19 13 / 0.74);
+  --surface-2: rgb(52 40 24 / 0.8);
+  --main: #f5eee1;
+  --muted: #ab9d87;
+  --accent: #e4c58a;
+  --accent-rgb: 228 197 138;
+  --hover-color: #f3dcae;
+  --accent-ink: #1a140a;
+  --line: rgb(228 197 138 / 0.16);
+  --cards-color: #18130d;
+  --text: #d8ccb9;
+  --white: #ffffff;
+
+  --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  font-family: var(--font-sans);
+  font-weight: 400;
+}

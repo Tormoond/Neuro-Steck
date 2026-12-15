@@ -1,0 +1,19 @@
+/* 1. Утиліти: змінні, шрифти, допоміжні класи */
+@import url('./utils/variables.css');
+@import url('./utils/visually-hidden.css');
+@import url('./utils/font.css');
+
+/* 2. Скидання стилів */
+@import url('./base/reset.css');
+
+/* 3. Базові спільні стилі */
+@import url('./base/common.css');
+@import url('./base/container.css');
+@import url('./base/section.css');
+
+/* 4. Секції — у тому ж порядку, що й на сторінці */
+@import url('./intro.css');
+@import url('./header.css');
+@import url('./hero.css');
+@import url('./about.css');
+@import url('./footer.css');

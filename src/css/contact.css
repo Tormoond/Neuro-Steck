@@ -1,0 +1,14 @@
+.contact-footer {
+  position: absolute;
+  right: 0;
+  bottom: 20px;
+  left: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 1023px) {
+  .contact-section .stage-pin {
+    padding-bottom: 84px;
+  }
+}

@@ -3,32 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/x-icon" href="./img/favicon.png" />
+    <meta name="theme-color" content="#0a0806" />
+    <link rel="icon" type="image/png" href="./img/favicon.png" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/modern-normalize/2.0.0/modern-normalize.min.css"
     />
     <title>Neuro-Steck — The future is here</title>
     <link rel="stylesheet" href="./css/styles.css" />
-    <noscript>
-      <style>
-        .intro { display: none; }
-        body.is-intro { overflow: auto; }
-        body.is-intro .site { visibility: visible; }
-      </style>
-    </noscript>
   </head>
-  <body class="is-intro">
-    <load src="partials/intro.html" />
+  <body>
+    <canvas class="scene js-scene" aria-hidden="true"></canvas>
 
-    <div class="site js-site" aria-hidden="true">
-      <load src="partials/header.html" />
-      <main>
-        <load src="partials/hero.html" />
-        <load src="partials/about.html" />
-      </main>
-      <load src="partials/footer.html" />
-    </div>
+    <load src="partials/header.html" />
+    <load src="partials/progress.html" />
+    <main class="journey js-journey">
+      <load src="partials/home.html" />
+      <load src="partials/vision.html" />
+      <load src="partials/work.html" />
+      <load src="partials/services.html" />
+      <load src="partials/about.html" />
+      <load src="partials/contact.html" />
+    </main>
 
     <script type="module" src="./main.js"></script>
   </body>

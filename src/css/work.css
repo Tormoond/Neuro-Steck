@@ -1,0 +1,9 @@
+.work-type {
+  margin-top: 14px;
+  color: var(--accent);
+  font-size: 18px;
+}
+
+.work-type + .panel-text {
+  margin-top: 10px;
+}

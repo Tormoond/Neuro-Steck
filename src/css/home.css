@@ -1,0 +1,77 @@
+/* Поки працює 3D-сцена, назву показують 3D-літери */
+.home-fallback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.home-hint {
+  position: absolute;
+  right: 0;
+  bottom: 32px;
+  left: 0;
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.home-hint::after {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 34px;
+  margin: 12px auto 0;
+  background: linear-gradient(var(--accent), transparent);
+  transform-origin: top;
+  animation: home-hint 2.2s ease-in-out infinite;
+}
+
+@keyframes home-hint {
+  0% {
+    transform: scaleY(0);
+  }
+
+  60%,
+  100% {
+    opacity: 0;
+    transform: scaleY(1);
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+.is-static .home-hint {
+  display: none;
+}
+
+.no-webgl .home-fallback {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: auto;
+  clip-path: none;
+  text-align: center;
+}
+
+.home-title {
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.home-text {
+  margin-top: 12px;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-style: italic;
+}
+
+@media (min-width: 768px) {
+  .home-title {
+    font-size: 112px;
+  }
+}

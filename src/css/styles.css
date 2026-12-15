@@ -10,10 +10,13 @@
 @import url('./base/common.css');
 @import url('./base/container.css');
 @import url('./base/section.css');
+@import url('./base/panel.css');
 
 /* 4. Секції — у тому ж порядку, що й на сторінці */
-@import url('./intro.css');
 @import url('./header.css');
-@import url('./hero.css');
+@import url('./progress.css');
+@import url('./home.css');
+@import url('./work.css');
+@import url('./services.css');
 @import url('./about.css');
-@import url('./footer.css');
+@import url('./contact.css');

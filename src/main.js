@@ -1,12 +1,10 @@
-// Background: neural network (must listen before the intro starts it)
-import './js/neural-network-3d';
+// 3D world: bulb, neural space, parallax layers
+import './js/journey-scene';
 
-// Hero: assemble-then-type fly-in
-import './js/assemble-then-type';
-
-// Intro: golden bulb video + 3D title + flight through the bulb
-import './js/intro-title-3d';
-import './js/intro-flight';
+// GSAP ScrollTrigger: camera path and panels
+import './js/journey-scroll';
+import './js/panels-animation';
+import './js/progress-handler';
 
 // Mobile menu
 import './js/open-close-mobile-menu';

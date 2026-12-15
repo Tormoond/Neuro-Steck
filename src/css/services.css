@@ -1,0 +1,27 @@
+.services-list {
+  margin: 28px 0 0;
+}
+
+.services-item {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.services-name {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.services-text {
+  margin: 2px 0 0;
+  color: var(--text);
+}
+
+@media (min-width: 768px) {
+  .services-item {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    align-items: baseline;
+    padding: 20px 0;
+  }
+}

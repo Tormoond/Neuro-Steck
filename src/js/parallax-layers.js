@@ -78,8 +78,11 @@ const createBackdrop = shared => {
       depthWrite: false,
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }',
       fragmentShader: `
-        uniform float uTime, uInside, uAspect; uniform vec3 uCam; uniform vec2 uPointer; varying vec2 vUv;
-        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        uniform float uTime, uInside, uAspect; uniform vec3 uCam; uniform vec2 uPointer; uniform sampler2D uNebula;
+        varying vec2 vUv;
+        float hash(vec2 p) { // без sin: інакше на деяких відеокартах видно шви між клітинками
+          vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z);
+        }
         float noise(vec2 p) {
           vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(
@@ -92,6 +95,12 @@ const createBackdrop = shared => {
           float n = noise(p + uTime * 0.015) * 0.6 + noise(p * 2.3 - uTime * 0.02) * 0.3 + noise(p * 5.0) * 0.1;
           float haze = pow(n, 2.6) * mix(0.35, 1.5, uInside);
           vec3 c = mix(vec3(0.0022, 0.0016, 0.0011), vec3(0.06, 0.023, 0.006), haze);
+          // туманність із kie.ai: заповнює екран і ледь зсувається з камерою
+          const float NEBULA_ASPECT = 2.33;
+          vec2 q = (vUv - 0.5) * vec2(min(1.0, uAspect / NEBULA_ASPECT), min(1.0, NEBULA_ASPECT / uAspect)) * 0.82;
+          q += vec2(uCam.x * 0.004 - uCam.z * 0.0016, uCam.y * 0.004) + uPointer * 0.012;
+          vec3 nebula = texture2D(uNebula, q + 0.5).rgb;
+          c += nebula * nebula * mix(0.06, 0.9, uInside) * (0.85 + 0.3 * n);
           c += (hash(gl_FragCoord.xy) - 0.5) * 0.0016; // дизеринг проти смуг
           gl_FragColor = vec4(max(c, 0.0), 1.0);
         }`,

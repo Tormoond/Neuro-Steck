@@ -1,0 +1,71 @@
+<!-- Екран завантаження «приціл»: лічильник 0–100% у кільці, яке сходиться разом зі справжнім
+     завантаженням 3D-сцени. На 100% приціл фіксується, число змінюється назвою, а далі екран
+     розчиняється в лампу (див. js/hero-loader.js).
+     Видимий лише з класом has-loader на <html> — його ставить скрипт в index.html. -->
+<div class="loader js-loader" role="progressbar" aria-label="Loading Neuro-Steck" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <!-- Сцена 1920×1080, масштабується під екран -->
+  <div class="loader-stage js-loader-stage">
+    <div class="loader-scene js-loader-scene">
+      <div class="loader-light js-loader-light"></div>
+
+      <div class="loader-ring js-loader-ring">
+        <svg class="loader-ring-main js-loader-ring-main" viewBox="-500 -500 1000 1000">
+          <circle class="js-loader-lit" r="410" fill="none" stroke-width="2" stroke-dasharray="22 18" />
+        </svg>
+        <svg class="loader-ring-ticks js-loader-ring-ticks" viewBox="-500 -500 1000 1000">
+          <g class="js-loader-ticks"></g>
+        </svg>
+        <svg viewBox="-500 -500 1000 1000"><g class="loader-marks js-loader-marks"></g></svg>
+      </div>
+      <div class="loader-shock js-loader-shock"></div>
+      <div class="loader-shock js-loader-shock"></div>
+
+      <div class="loader-line loader-line--left">
+        <svg class="js-loader-line-left" width="522" height="40">
+          <line class="js-loader-lit" x1="0" y1="20" x2="510" y2="20" stroke-width="2" stroke-dasharray="14 12" />
+          <circle cx="514" cy="20" r="4" />
+          <line class="loader-line-cap" x1="514" y1="10" x2="514" y2="30" />
+        </svg>
+      </div>
+      <div class="loader-line loader-line--right">
+        <svg class="js-loader-line-right" width="522" height="40">
+          <line class="js-loader-lit" x1="12" y1="20" x2="522" y2="20" stroke-width="2" stroke-dasharray="14 12" />
+          <circle cx="8" cy="20" r="4" />
+          <line class="loader-line-cap" x1="8" y1="10" x2="8" y2="30" />
+        </svg>
+      </div>
+      <p class="loader-readout loader-readout--left js-loader-readout">ASSETS<b class="js-loader-assets">0/0</b></p>
+      <p class="loader-readout loader-readout--right js-loader-readout js-loader-target">
+        TARGET<b class="js-loader-target-value">LOCKING</b>
+      </p>
+
+      <p class="loader-eyebrow js-loader-eyebrow">
+        <svg class="loader-eyebrow-bolt"><use href="./img/icons.svg#icon-bolt"></use></svg>
+        AI · Automation · Web
+      </p>
+
+      <!-- лічильник 0–100% -->
+      <div class="loader-word loader-count js-loader-count" aria-hidden="true">
+        <span class="loader-word-outline js-loader-count-outline"><span class="loader-count-number js-loader-number">0</span><small>%</small></span>
+        <span class="loader-word-hot js-loader-count-hot"><span class="loader-count-number js-loader-number">0</span><small>%</small></span>
+        <span class="loader-word-glow js-loader-count-glow"><span class="loader-count-number">100</span><small>%</small></span>
+        <span class="loader-word-solid js-loader-count-solid"><span class="loader-count-number">100</span><small>%</small></span>
+      </div>
+
+      <!-- назва, що приходить на місце «100%» -->
+      <div class="loader-word loader-brand js-loader-brand" aria-hidden="true">
+        <span class="loader-word-outline js-loader-brand-outline"
+          >Neuro-<svg class="loader-brand-bolt"><use href="./img/icons.svg#icon-bolt"></use></svg>teck</span
+        >
+        <span class="loader-word-glow js-loader-brand-glow"
+          >Neuro-<svg class="loader-brand-bolt"><use href="./img/icons.svg#icon-bolt"></use></svg>teck</span
+        >
+        <span class="loader-word-solid js-loader-brand-solid"
+          >Neuro-<svg class="loader-brand-bolt"><use href="./img/icons.svg#icon-bolt"></use></svg>teck</span
+        >
+      </div>
+
+      <p class="loader-sub js-loader-sub">Your business, on autopilot.</p>
+    </div>
+  </div>
+</div>

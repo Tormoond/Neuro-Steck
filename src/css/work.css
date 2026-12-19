@@ -7,3 +7,10 @@
 .work-type + .panel-text {
   margin-top: 10px;
 }
+
+/* Вертикальний екран: підіймаємо текст ближче до екрана проєкту */
+@media (max-aspect-ratio: 11/10) {
+  .work-section .stage-pin {
+    padding-bottom: 16vh;
+  }
+}

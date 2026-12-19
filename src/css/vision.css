@@ -1,0 +1,59 @@
+/* Перший екран після польоту: фраза по центру нейронного простору */
+.vision-section .stage-pin {
+  align-items: center;
+  padding: 96px 0;
+}
+
+.vision-section .vision-panel {
+  max-width: none;
+  text-align: center;
+}
+
+.vision-panel::before {
+  inset: -120px 0;
+  background: radial-gradient(closest-side, rgb(8 6 4 / 0.85), rgb(8 6 4 / 0.5) 60%, transparent);
+}
+
+.vision-title {
+  font-family: var(--font-serif);
+  font-size: clamp(44px, 14vw, 64px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.vision-title em {
+  display: block;
+  color: var(--hover-color);
+}
+
+.vision-text {
+  max-width: 26em;
+  margin: 16px auto 0;
+  color: var(--text);
+  font-size: 17px;
+}
+
+@media (min-width: 768px) {
+  .vision-title {
+    font-size: clamp(72px, 7.6vw, 132px);
+  }
+
+  .vision-text {
+    max-width: none;
+    margin-top: 28px;
+    font-size: 20px;
+  }
+}
+
+@media (min-aspect-ratio: 11/10) and (max-height: 500px) {
+  .vision-title {
+    font-size: 54px;
+  }
+
+  .vision-text {
+    margin-top: 14px;
+    font-size: 16px;
+  }
+}

@@ -2,6 +2,8 @@
 .panel {
   position: relative;
   max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
 }
 
 /* М'яка тінь під текстом, щоб нитки мережі не заважали читати */
@@ -33,14 +35,16 @@
 
 .panel-text {
   max-width: 30em;
-  margin-top: 20px;
+  margin: 20px auto 0;
   color: var(--text);
   font-size: 17px;
+  text-wrap: balance;
 }
 
 .panel-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 14px;
   margin-top: 28px;
 }
@@ -59,7 +63,21 @@
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-aspect-ratio: 11/10) {
+  .panel {
+    margin: 0;
+    text-align: left;
+  }
+
+  .panel-text {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  .panel-actions {
+    justify-content: flex-start;
+  }
+
   .panel-right {
     margin-left: auto;
   }
@@ -76,5 +94,33 @@
 
   .panel-title-large {
     font-size: 100px;
+  }
+}
+
+@media (min-aspect-ratio: 11/10) and (max-height: 500px) {
+  .panel {
+    max-width: 46%;
+  }
+
+  .panel-wide {
+    max-width: none;
+  }
+
+  .panel-title {
+    font-size: 34px;
+  }
+
+  .panel-title-large {
+    font-size: 44px;
+  }
+
+  .panel-text {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .panel-actions {
+    margin-top: 16px;
   }
 }

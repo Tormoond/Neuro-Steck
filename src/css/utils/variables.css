@@ -13,6 +13,10 @@
   --cards-color: #18130d;
   --text: #d8ccb9;
   --white: #ffffff;
+  --nav-color: rgb(10 7 4 / 0.82);
+  --nav-color-open: rgb(7 5 3 / 0.95);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
   --font-serif: 'Newsreader', Georgia, serif;

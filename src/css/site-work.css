@@ -1,0 +1,111 @@
+.site-work {
+  border-top: 1px solid var(--line);
+}
+
+.site-work-list {
+  display: grid;
+  gap: 48px;
+  margin-top: 48px;
+}
+
+/* Візерунки-заглушки замість скріншотів: золоті хвилі та сяйво */
+.site-project-visual {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background-color: var(--cards-color);
+  transition: transform 700ms var(--ease-out);
+}
+
+/* візерунок трохи більший за рамку й зсувається в ній під час прокрутки */
+.site-project-visual::before {
+  content: '';
+  position: absolute;
+  inset: -14% 0;
+  transform: translateY(calc(var(--progress, 0) * 11%));
+}
+
+.site-project-visual-1::before {
+  background-image:
+    radial-gradient(circle at 30% 60%, rgb(242 165 58 / 0.55), transparent 45%),
+    repeating-radial-gradient(circle at 30% 60%, transparent 0 18px, rgb(var(--accent-rgb) / 0.14) 19px 20px);
+}
+
+.site-project-visual-2::before {
+  background-image:
+    radial-gradient(circle at 75% 30%, rgb(217 104 26 / 0.6), transparent 50%),
+    repeating-linear-gradient(115deg, transparent 0 22px, rgb(var(--accent-rgb) / 0.12) 23px 24px);
+}
+
+.site-project-visual-3::before {
+  background-image:
+    radial-gradient(ellipse at 50% 110%, rgb(255 233 184 / 0.45), transparent 55%),
+    repeating-linear-gradient(0deg, transparent 0 26px, rgb(var(--accent-rgb) / 0.1) 27px 28px),
+    repeating-linear-gradient(90deg, transparent 0 26px, rgb(var(--accent-rgb) / 0.1) 27px 28px);
+}
+
+.site-project-type {
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.site-project-title {
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.site-project-text {
+  margin-top: 10px;
+  color: var(--text);
+  font-size: 17px;
+}
+
+@media (hover: hover) {
+  .site-project:hover .site-project-visual {
+    transform: scale(1.02);
+  }
+}
+
+/* планшет: кожен проєкт — рядок, картинка ліворуч, текст праворуч */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .site-work-list {
+    gap: 40px;
+    margin-top: 56px;
+  }
+
+  .site-project {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 32px;
+    align-content: center;
+  }
+
+  .site-project-visual {
+    grid-row: 1 / 4;
+    margin-bottom: 0;
+  }
+
+  .site-project-type {
+    align-self: end;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-work-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 64px;
+  }
+}
+
+.is-parallax-live .site-project-visual::before {
+  will-change: transform;
+}

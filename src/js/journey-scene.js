@@ -20,41 +20,111 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { createBulb } from './bulb-model';
 import { START_DISTANCE, getPose } from './camera-path';
-import { STATIONS, isReduced, smooth, state } from './journey-state';
+import { STACKED_ASPECT, STATIONS, isReduced, isTouch, smooth, state } from './journey-state';
 import { createNeuralSpace } from './neural-space';
 import { createParallax } from './parallax-layers';
+import { loadFirstTextures, loadLaterTextures } from './scene-textures';
 import { createTitle } from './title-letters';
 
 const FOV = 45;
-const FINALE_DISTANCE = 8.5;
 const MAX_RATIO = 1.5;
-const MIN_RATIO = 0.65;
+const MIN_RATIO = isTouch ? 0.8 : 0.65;
 
-const canvasRef = document.querySelector('.js-scene');
+const homePinRef = document.querySelector('#home .stage-pin');
 
-// Прохід крізь скло: опуклий вигин і теплий ореол по контурах
-const RefractionShader = {
-  uniforms: { tDiffuse: { value: null }, uWarp: { value: 0 }, uAspect: { value: 1 } },
+// «Лінза» перед камерою: вигин скла в момент проходу,
+// розмиття й темрява, коли відкрите меню
+const LensShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    uMenu: { value: 0 },
+    uWarp: { value: 0 },
+    uAspect: { value: 1 },
+  },
   vertexShader: `
     varying vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float uWarp, uAspect; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float uWarp, uAspect, uMenu; varying vec2 vUv;
     // дзеркалимо краї, щоб вигин не тягнув смуги з-за меж кадру
     vec3 read(vec2 uv) { return texture2D(tDiffuse, 1.0 - abs(1.0 - abs(uv))).rgb; }
     void main() {
       vec2 p = vUv - 0.5; float r = length(p * vec2(uAspect, 1.0));
       vec2 bend = p * uWarp * (r * r * 1.5 - 0.38 + sin(r * 26.0 - uWarp * 8.0) * 0.05);
       vec2 split = p * uWarp * r * 0.06;
-      vec3 c = read(vUv - bend);
-      vec3 fringe = max(read(vUv - bend - split) - c, 0.0);
-      fringe += max(read(vUv - bend + split) - c, 0.0);
-      gl_FragColor = vec4(c + dot(fringe, vec3(0.33)) * vec3(0.9, 0.42, 0.1), 1.0);
+      vec2 uv = vUv - bend;
+      vec3 c = read(uv);
+      if (uMenu > 0.01) {
+        vec3 sum = c;
+        for (int i = 1; i < 16; i++) {
+          float k = float(i), a = k * 2.39996;
+          sum += read(uv + vec2(cos(a) / uAspect, sin(a)) * sqrt(k / 15.0) * 0.011 * uMenu);
+        }
+        c = sum / 16.0 * (1.0 - uMenu * 0.62);
+      }
+      if (uWarp > 0.005) {
+        vec3 fringe = max(read(uv - split) - c, 0.0) + max(read(uv + split) - c, 0.0);
+        c += dot(fringe, vec3(0.33)) * vec3(0.9, 0.42, 0.1);
+      }
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+};
+
+// Віддаємо керування браузеру, щоб підготовка сцени не заморожувала сторінку
+const pause = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms));
+
+// Репетиція: проганяємо work(), але замість малювання лише віддаємо шейдери на
+// компіляцію. Відеодрайвер збирає їх паралельно, а сторінка тим часом жива.
+const rehearse = (renderer, work) => {
+  const { render } = renderer;
+  renderer.render = (scene, camera) => renderer.compile(scene, camera);
+  try {
+    work();
+  } finally {
+    renderer.render = render;
+  }
+};
+const whenCompiled = async renderer => {
+  while (!renderer.info.programs.every(program => program.isReady())) await pause(10);
+};
+
+// Фінальна обробка кадру, як у кіно: промені від розжареної нитки,
+// віньєтка (кути темніші) і ледь помітне плівкове зерно
+const GradeShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    uRays: { value: 0 },
+    uCenter: { value: new Vector2(0.5, 0.5) },
+    uAspect: { value: 1 },
+    uTime: { value: 0 },
+  },
+  vertexShader: LensShader.vertexShader,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float uRays, uAspect, uTime; uniform vec2 uCenter; varying vec2 vUv;
+    float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    void main() {
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      if (uRays > 0.01) {
+        vec2 step = (vUv - uCenter) * 0.032;
+        vec2 uv = vUv;
+        vec3 rays = vec3(0.0);
+        float weight = 1.0;
+        for (int i = 0; i < 24; i++) {
+          uv -= step;
+          rays += max(texture2D(tDiffuse, uv).rgb - 0.75, 0.0) * weight;
+          weight *= 0.93;
+        }
+        c += rays * vec3(1.0, 0.8, 0.55) * uRays * 0.07;
+      }
+      vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
+      c *= 1.0 - 0.42 * smoothstep(0.38, 1.15, length(p) / max(1.0, uAspect * 0.62));
+      c += (hash(gl_FragCoord.xy + fract(uTime) * 917.0) - 0.5) * 0.006;
+      gl_FragColor = vec4(max(c, 0.0), 1.0);
     }`,
 };
 
 // Теплі студійні панелі, що відбиваються в металі цоколя й кілець
-const createEnvironment = renderer => {
+const createRoom = () => {
   const room = new Scene();
   [
     { position: [-6, 2, 3], size: [0.4, 7, 4], color: 0xffc98a, power: 6 },
@@ -68,19 +138,26 @@ const createEnvironment = renderer => {
     panel.position.set(...position);
     room.add(panel);
   });
-  const generator = new PMREMGenerator(renderer);
-  const { texture } = generator.fromScene(room, 0.03);
-  generator.dispose();
-  return texture;
+  return room;
 };
 
-const initScene = () => {
-  const renderer = new WebGLRenderer({ canvas: canvasRef, antialias: false, powerPreference: 'high-performance' });
+export const initScene = async (canvasRef, context) => {
+  const texturesLoading = loadFirstTextures(); // качаються, поки будуємо моделі
+  const renderer = new WebGLRenderer({ canvas: canvasRef, context });
+  // перевірка шейдерів щоразу чекає на відеокарту; вона потрібна лише під час розробки
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.toneMapping = ACESFilmicToneMapping;
   let ratio = Math.min(window.devicePixelRatio, MAX_RATIO);
 
   const scene = new Scene();
-  scene.environment = createEnvironment(renderer);
+  // Карту відблисків віддаємо на компіляцію першою: вона готується, поки будуємо моделі
+  const room = createRoom();
+  const generator = new PMREMGenerator(renderer);
+  let draft = null;
+  rehearse(renderer, () => {
+    draft = generator.fromScene(room, 0.03);
+  });
+  scene.environment = draft.texture;
   scene.environmentIntensity = 0.55;
   const camera = new PerspectiveCamera(FOV, 1, 0.02, 160);
   scene.add(camera, new AmbientLight(0xffe2bd, 0.16));
@@ -93,29 +170,41 @@ const initScene = () => {
     uInside: { value: 0 },
     uCam: { value: new Vector3() },
     uPointer: { value: new Vector2() },
+    // текстури з kie.ai (підставляються, щойно завантажаться)
+    uEnvMap: { value: null },
+    uSmudge: { value: null },
+    uNeurons: { value: null },
+    uNebula: { value: null },
   };
   const bulb = createBulb(shared);
-  const title = createTitle();
+  await pause();
+  const title = await createTitle();
+  await pause();
   const space = createNeuralSpace(shared);
-  scene.add(createParallax(shared), bulb.group, title.group, space.group);
+  await pause();
+  scene.add(createParallax(shared), bulb.group, title.group); // space додаємо пізніше, див. «Прогрів»
 
-  const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }));
+  const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: isTouch ? 2 : 4 }));
   const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.55, 0.65, 0.9);
-  const refraction = new ShaderPass(RefractionShader);
+  const lens = new ShaderPass(LensShader);
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(bloom);
-  composer.addPass(refraction);
+  composer.addPass(lens);
+  const grade = new ShaderPass(GradeShader);
+  composer.addPass(grade);
   composer.addPass(new OutputPass());
 
   const startOffset = new Vector3();
-  const finalePosition = new Vector3();
+  const bulbCenter = new Vector3();
+  let brightFrom = 1.2; // з якої точки маршруту фон під логотипом світлий
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
 
   const layout = () => {
     const width = canvasRef.clientWidth;
     const height = canvasRef.clientHeight;
     const aspect = width / height;
-    const portrait = aspect < 1.1;
+    const portrait = aspect < STACKED_ASPECT;
+    brightFrom = portrait ? 1.15 : 1.8;
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     composer.setPixelRatio(ratio);
@@ -125,16 +214,26 @@ const initScene = () => {
     camera.updateProjectionMatrix();
     shared.uScale.value = height * ratio;
     shared.uAspect.value = aspect;
-    refraction.uniforms.uAspect.value = aspect;
+    lens.uniforms.uAspect.value = aspect;
+    grade.uniforms.uAspect.value = aspect;
 
     // Стартовий кадр: лампа праворуч і назва ліворуч; на телефоні лампа вгорі, назва знизу
     const viewHeight = 2 * Math.tan((FOV * Math.PI) / 360);
-    const extra = portrait ? 1.5 : 0;
+    // поки видно адресний рядок, екран нижчий за полотно: рахуємо від видимої частини
+    const visible = Math.min(1, homePinRef.clientHeight / height) || 1; // 0, якщо подорож вимкнена
+    const extra = portrait ? (START_DISTANCE + 1.5) / visible - START_DISTANCE : 0;
     const worldH = viewHeight * (START_DISTANCE + extra);
     const worldW = worldH * aspect;
     if (portrait) {
-      startOffset.set(0, -worldH * 0.1, extra);
-      title.layout({ left: -worldW * 0.4, top: -worldH * 0.255, width: worldW * 0.7, portrait });
+      const cameraY = (0.4 * visible - 0.5) * worldH;
+      const titleWidth = Math.min(worldW * 0.72, worldH * 0.4);
+      startOffset.set(0, cameraY, extra);
+      title.layout({
+        left: -titleWidth / 2,
+        top: cameraY + (0.5 - 0.63 * visible) * worldH,
+        width: titleWidth,
+        portrait,
+      });
     } else {
       startOffset.set(-worldW * 0.23, 0.35, 0);
       title.layout({
@@ -146,14 +245,6 @@ const initScene = () => {
     }
 
     space.layout(viewHeight, aspect);
-
-    const { position, quaternion } = getPose(STATIONS.contact);
-    const finaleDistance = FINALE_DISTANCE * (portrait ? 1.3 : 1);
-    const finaleH = viewHeight * finaleDistance;
-    finalePosition
-      .set(portrait ? 0 : finaleH * aspect * 0.24, portrait ? finaleH * 0.17 : 0, -finaleDistance)
-      .applyQuaternion(quaternion)
-      .add(position);
   };
 
   const draw = (time, dt) => {
@@ -176,17 +267,9 @@ const initScene = () => {
     shared.uCam.value.copy(camera.position);
     shared.uPointer.value.set(pointer.sx, -pointer.sy);
 
-    // Та сама лампа чекає наприкінці маршруту і вмикається, коли камера долітає
-    const isFinale = u > 7;
-    if (isFinale) {
-      bulb.group.position.copy(finalePosition);
-      bulb.update({ heat: 0.1 + state.finale * 0.85, alpha: smooth(9.2, 10.6, u), sparks: state.finale * 0.25 });
-    } else {
-      bulb.group.position.set(0, 0, 0);
-      const ember = 0.1 + 0.03 * Math.sin(time * 2.1); // тліє, поки не почали гортати
-      bulb.update({ heat: Math.max(ember, state.heat), alpha: 1 - state.inside, sparks: state.sparks });
-    }
-    bulb.group.rotation.z = isFinale ? 0 : Math.sin(time * 0.5) * 0.006 * away;
+    const ember = 0.1 + 0.03 * Math.sin(time * 2.1); // тліє, поки не почали гортати
+    bulb.update({ heat: Math.max(ember, state.heat), alpha: 1 - state.inside, sparks: state.sparks });
+    bulb.group.rotation.z = Math.sin(time * 0.5) * 0.006 * away;
 
     // Біля нитки «прикриваємо діафрагму»: видно дріт та іскри, а не білу пляму
     const close = smooth(0.6, 1.8, u) * (1 - smooth(3.2, 4, u));
@@ -196,35 +279,71 @@ const initScene = () => {
     title.update(time, state.heat, 1 - smooth(0.8, 1.6, u));
     space.update(time, state, smooth(2.75, 4.3, u), { x: pointer.sx, y: pointer.sy });
 
-    refraction.enabled = state.warp > 0.005;
-    refraction.uniforms.uWarp.value = state.warp;
+    // світлий кадр біля нитки — логотип у шапці стає темним
+    document.documentElement.classList.toggle('is-bright', u > brightFrom && state.inside < 0.45);
+
+    // промені — лише поки лампа зовні й розжарена
+    bulbCenter.setFromMatrixPosition(bulb.group.matrixWorld).project(camera);
+    grade.uniforms.uCenter.value.set(bulbCenter.x * 0.5 + 0.5, bulbCenter.y * 0.5 + 0.5);
+    grade.uniforms.uRays.value = bulbCenter.z < 1 ? state.heat * (1 - state.inside) * (1 - close * 0.4) : 0;
+    grade.uniforms.uTime.value = time;
+    lens.enabled = state.warp > 0.005 || state.menu > 0.01;
+    lens.uniforms.uMenu.value = state.menu;
+    lens.uniforms.uWarp.value = state.warp;
     composer.render(dt);
   };
 
   layout();
 
-  // Прогрів: компілюємо всі шейдери до першого скролу, щоб не було ривків
-  const initial = { ...state };
-  [
+  // Прогрів у два кроки. Спершу лише перший екран (лампа й назва), щоб показати
+  // його якнайшвидше; решту готуємо, поки його роздивляються.
+  const drawAs = preset => {
+    const current = { ...state };
+    Object.assign(state, { u: 0, heat: 0, sparks: 0, warp: 0, inside: 0, menu: 0 }, preset);
+    draw(2, 0.016);
+    Object.assign(state, current);
+  };
+  const firstView = isReduced ? { u: 4.1, inside: 1 } : {};
+  const nextViews = [
     { u: 0.5, heat: 1 },
     { u: 4.5, inside: 0.5, heat: 1, sparks: 1, warp: 1 },
+    { u: STATIONS.vision, inside: 1, heat: 1, menu: 1 },
     { u: STATIONS.work2, inside: 1, heat: 1 },
     { u: STATIONS.services, inside: 1, heat: 1 },
-    { u: STATIONS.contact, inside: 1, finale: 1 },
-  ].forEach(preset => {
-    Object.assign(state, initial, preset);
-    draw(2, 0.016);
+  ];
+  if (isReduced) scene.add(space.group);
+
+  const textures = await texturesLoading;
+  shared.uEnvMap.value = textures.env;
+  bulb.setTextures(textures);
+  const laterLoading = loadLaterTextures().then(later => {
+    shared.uSmudge.value = later.smudge;
+    shared.uNeurons.value = later.neurons;
+    shared.uNebula.value = later.nebula;
+    // завантажуємо у відеокарту одразу, а не на першому кадрі з нейронами
+    Object.values(later).forEach(texture => texture.image && renderer.initTexture(texture));
   });
-  Object.assign(state, initial);
+  rehearse(renderer, () => drawAs(firstView));
+  await whenCompiled(renderer);
+  draft.dispose();
+  scene.environment = textures.env.image
+    ? generator.fromEquirectangular(textures.env).texture
+    : generator.fromScene(room, 0.03).texture;
+  generator.dispose();
+  await pause();
+  drawAs(firstView);
+  await pause();
 
   // Менше руху: один спокійний кадр нейронного простору за текстом
   if (isReduced) {
     const drawStill = () => {
-      Object.assign(state, { u: 4.6, inside: 1 });
+      Object.assign(state, { u: 4.1, inside: 1 });
       draw(8, 0.016);
     };
     drawStill();
     canvasRef.classList.add('is-ready');
+    document.dispatchEvent(new Event('sceneready'));
+    document.dispatchEvent(new Event('scenewarm'));
     window.addEventListener('resize', () => {
       layout();
       drawStill();
@@ -235,10 +354,14 @@ const initScene = () => {
   let { innerWidth } = window;
   window.addEventListener('resize', () => {
     // адресний рядок телефона змінює лише висоту — сцену не чіпаємо
-    if (window.innerWidth === innerWidth && window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.innerWidth === innerWidth && isTouch) return;
     innerWidth = window.innerWidth;
     layout();
+    // нові розміри очищають полотно — малюємо одразу, щоб не блимнуло порожнім кадром
+    if (state.shown) draw(time, 0.016);
   });
+  // подорож знову ввімкнули — перший екран рахуємо наново
+  document.addEventListener('introchange', layout);
   window.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch') return;
     pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
@@ -246,6 +369,12 @@ const initScene = () => {
   });
 
   let time = 0;
+  // екран завантаження зник — заголовок злітається вже на очах
+  document.addEventListener('loaderdone', () => {
+    time = 0;
+  });
+  let warmUp = null; // вигляд, який треба один раз намалювати непомітно, перед справжнім кадром
+  let isWarm = false;
   let last = performance.now();
   let frames = 0;
   let spent = 0;
@@ -255,10 +384,18 @@ const initScene = () => {
     last = now;
     const dt = Math.min(0.05, Math.max(0.001, raw));
     time += dt;
-    draw(time, dt);
+    if (warmUp) {
+      drawAs(warmUp.view);
+      warmUp.resolve();
+      warmUp = null;
+    }
+    // подорож прокручена або вимкнена — полотно сховане, не малюємо
+    if (!state.shown) return;
 
-    // Адаптивна якість: якщо відеокарта не встигає, зменшуємо роздільність
-    if (raw < 0.25) {
+    // Адаптивна якість: якщо відеокарта не встигає, зменшуємо роздільність.
+    // До малювання: нова роздільність очищає полотно, і кадр одразу малюється наново
+    // (інакше браузер показав би порожній кадр — помітне блимання)
+    if (isWarm && raw < 0.25) {
       frames += 1;
       spent += raw;
     }
@@ -270,18 +407,25 @@ const initScene = () => {
       frames = 0;
       spent = 0;
     }
+    draw(time, dt);
   };
   requestAnimationFrame(tick);
   canvasRef.classList.add('is-ready');
-};
+  document.dispatchEvent(new Event('sceneready'));
 
-if (canvasRef) {
-  if (isReduced) document.documentElement.classList.add('is-static', 'no-webgl');
-  try {
-    initScene();
-  } catch (error) {
-    // Без WebGL лишається звичайна сторінка з текстом
-    document.documentElement.classList.add('is-static', 'no-webgl');
-    console.warn('3D scene disabled:', error);
+  scene.add(space.group);
+  for (const view of nextViews) {
+    rehearse(renderer, () => drawAs(view));
+    await whenCompiled(renderer);
+    await new Promise(resolve => {
+      warmUp = { view, resolve };
+    });
   }
-}
+  isWarm = true;
+  await laterLoading;
+  // ще один непомітний кадр нейронного простору — уже з усіма текстурами
+  await new Promise(resolve => {
+    warmUp = { view: nextViews[0], resolve };
+  });
+  document.dispatchEvent(new Event('scenewarm')); // усі вигляди подорожі готові
+};

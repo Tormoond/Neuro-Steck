@@ -4,15 +4,32 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a0806" />
-    <link rel="icon" type="image/png" href="./img/favicon.png" />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/modern-normalize/2.0.0/modern-normalize.min.css"
-    />
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg" />
+    <link rel="preload" href="./fonts/woff2/schibsted-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/woff2/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Вимкнене «Intro» запам'ятовується: ставимо клас ще до першого кадру,
+         щоб лампа не блимнула перед класичним сайтом (див. js/intro-toggle.js).
+         З увімкненим Intro сайт спершу закриває екран завантаження (js/hero-loader.js);
+         якщо скрипти так і не запрацюють, через 25 с він зникає сам. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          if (localStorage.getItem('neuro-steck-intro') === 'off') root.classList.add('is-intro-off');
+        } catch (error) {}
+        var isReduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (root.classList.contains('is-intro-off') || isReduced) return;
+        root.classList.add('has-loader');
+        setTimeout(function () {
+          root.classList.remove('has-loader');
+        }, 25000);
+      })();
+    </script>
     <title>Neuro-Steck — The future is here</title>
     <link rel="stylesheet" href="./css/styles.css" />
   </head>
   <body>
+    <load src="partials/loader.html" />
     <canvas class="scene js-scene" aria-hidden="true"></canvas>
 
     <load src="partials/header.html" />
@@ -23,8 +40,16 @@
       <load src="partials/work.html" />
       <load src="partials/services.html" />
       <load src="partials/about.html" />
-      <load src="partials/contact.html" />
     </main>
+
+    <div class="site js-site">
+      <load src="partials/site-hero.html" />
+      <load src="partials/site-services.html" />
+      <load src="partials/site-band.html" />
+      <load src="partials/site-work.html" />
+      <load src="partials/site-about.html" />
+      <load src="partials/site-contact.html" />
+    </div>
 
     <script type="module" src="./main.js"></script>
   </body>

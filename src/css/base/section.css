@@ -18,10 +18,6 @@
   height: 150vh;
 }
 
-.contact-section {
-  height: 100vh;
-}
-
 .stage-pin {
   position: sticky;
   top: 0;
@@ -33,20 +29,18 @@
   overflow: clip;
 }
 
-@media (min-width: 1024px) {
+/* Розкладка залежить від форми екрана, як і 3D-сцена (STACKED_ASPECT у
+   js/journey-state.js): вертикальний — усе по центру, горизонтальний — текст збоку */
+@media (min-aspect-ratio: 11/10) {
   .stage-pin {
     align-items: center;
     padding: 120px 0 64px;
   }
 }
 
-/* Без анімації або без WebGL — звичайна сторінка */
-.is-static .stage {
-  height: auto;
-}
-
-.is-static .stage-pin {
-  position: static;
-  height: auto;
-  min-height: 70vh;
+/* Телефон, повернутий горизонтально */
+@media (min-aspect-ratio: 11/10) and (max-height: 500px) {
+  .stage-pin {
+    padding: 64px 0 16px;
+  }
 }

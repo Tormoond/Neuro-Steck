@@ -1,44 +1,111 @@
 <header class="header js-header">
-  <div class="container">
-    <div class="header-bar">
-      <a class="header-logo js-nav-link" href="#home" aria-label="Neuro-Steck home">
-        <svg class="header-logo-mark" width="30" height="30" aria-hidden="true">
-          <use href="./img/icons.svg#icon-logo"></use>
-        </svg>
-        <span class="header-logo-text">Neuro-Steck</span>
-      </a>
+  <a class="header-logo js-nav-link" href="#home" aria-label="Neuro-Steck home" data-i18n-label="labelHome">
+    <span class="wordmark logo-wordmark" aria-hidden="true"
+      ><span class="logo-word logo-word-left">Neuro-</span
+      ><span class="logo-bolt js-logo-bolt"
+        ><svg class="wordmark-bolt"><use href="./img/icons.svg#icon-bolt"></use></svg></span
+      ><span class="logo-word logo-word-right">teck</span></span
+    >
+  </a>
 
-      <nav class="header-nav" aria-label="Main">
-        <ul class="header-nav-list">
-          <li><a class="header-nav-link js-nav-link" href="#vision">Vision</a></li>
-          <li><a class="header-nav-link js-nav-link" href="#work">Work</a></li>
-          <li><a class="header-nav-link js-nav-link" href="#services">Services</a></li>
-          <li><a class="header-nav-link js-nav-link" href="#about">About</a></li>
+  <div class="header-actions">
+    <!-- Вмикає й вимикає 3D-подорож; без неї сайт одразу класичний -->
+    <button
+      class="intro-switch js-intro-toggle"
+      type="button"
+      role="switch"
+      aria-checked="true"
+      aria-label="Intro animation"
+      data-i18n-label="labelIntro"
+    >
+      <span data-i18n="intro">Intro</span>
+      <span class="intro-switch-track" aria-hidden="true"></span>
+    </button>
+
+    <nav class="nav-box js-nav-box" aria-label="Main" data-i18n-label="labelMain">
+      <div class="nav-row">
+        <button class="nav-trigger js-nav-trigger" type="button" aria-expanded="false" aria-controls="submenu-services">
+          <span data-i18n="navServices">Services</span> <span class="nav-plus" aria-hidden="true"></span>
+        </button>
+        <button class="nav-trigger js-nav-trigger" type="button" aria-expanded="false" aria-controls="submenu-studio">
+          <span data-i18n="navStudio">Studio</span> <span class="nav-plus" aria-hidden="true"></span>
+        </button>
+        <a class="nav-contact js-nav-contact js-nav-link" href="#site-contact">
+          <span class="nav-bracket" aria-hidden="true">(</span>
+          <span class="nav-contact-word" data-i18n="navContact">Contact</span>
+          <span class="nav-bracket" aria-hidden="true">)</span>
+        </a>
+        <div class="nav-language">
+          <button
+            class="nav-trigger js-nav-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="submenu-language"
+          >
+            <span class="visually-hidden" data-i18n="labelLanguage">Language</span>
+            <span class="nav-lang-current js-lang-current">EN</span> <span class="nav-plus" aria-hidden="true"></span>
+          </button>
+          <!-- Вузька смужка під кодом мови: лише інші мови -->
+          <div class="nav-strip js-nav-strip">
+            <ul class="nav-strip-list js-nav-submenu" id="submenu-language">
+              <li>
+                <button class="nav-lang js-lang" type="button" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+              </li>
+              <li>
+                <button class="nav-lang js-lang" type="button" data-lang="uk" aria-label="Українська" aria-pressed="false">UA</button>
+              </li>
+              <li>
+                <button class="nav-lang js-lang" type="button" data-lang="cs" aria-label="Čeština" aria-pressed="false">CZ</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-drop js-nav-drop">
+        <ul class="nav-submenu js-nav-submenu" id="submenu-services">
+          <li>
+            <a class="nav-sublink js-nav-link js-service-link" href="#site-services" data-service="think"><span class="nav-sublink-text" data-i18n="navStrategy">AI Strategy</span></a>
+          </li>
+          <li>
+            <a class="nav-sublink js-nav-link js-service-link" href="#site-services" data-service="build"><span class="nav-sublink-text" data-i18n="navAutomation">Agents &amp; Automation</span></a>
+          </li>
+          <li>
+            <a class="nav-sublink js-nav-link js-service-link" href="#site-services" data-service="launch"><span class="nav-sublink-text" data-i18n="navIntegration">Integration &amp; Launch</span></a>
+          </li>
         </ul>
-      </nav>
+        <ul class="nav-submenu js-nav-submenu" id="submenu-studio">
+          <li><a class="nav-sublink js-nav-link" href="#site"><span class="nav-sublink-text" data-i18n="navVision">Vision</span></a></li>
+          <li><a class="nav-sublink js-nav-link" href="#site-work"><span class="nav-sublink-text" data-i18n="navWork">Work</span></a></li>
+          <li><a class="nav-sublink js-nav-link" href="#site-about"><span class="nav-sublink-text" data-i18n="navAbout">About</span></a></li>
+        </ul>
+      </div>
+    </nav>
 
-      <a class="header-cta js-nav-link" href="#contact">Let's talk</a>
-
-      <button class="header-menu-btn js-open-menu" type="button" aria-label="Open menu">
-        <svg class="header-menu-icon" width="24" height="24">
-          <use href="./img/icons.svg#icon-burger"></use>
-        </svg>
-      </button>
-    </div>
+    <button class="header-menu-btn js-open-menu" type="button" aria-label="Open menu" data-i18n-label="labelOpenMenu">
+      <svg class="header-menu-icon" width="24" height="24">
+        <use href="./img/icons.svg#icon-burger"></use>
+      </svg>
+    </button>
   </div>
 
   <div class="mobile-menu js-mobile-menu">
-    <button class="mobile-menu-close js-close-menu" type="button" aria-label="Close menu">
+    <button class="mobile-menu-close js-close-menu" type="button" aria-label="Close menu" data-i18n-label="labelCloseMenu">
       <svg width="24" height="24">
         <use href="./img/icons.svg#icon-close"></use>
       </svg>
     </button>
     <ul class="mobile-menu-list">
-      <li><a class="mobile-menu-link js-mobile-link" href="#vision">Vision</a></li>
-      <li><a class="mobile-menu-link js-mobile-link" href="#work">Work</a></li>
-      <li><a class="mobile-menu-link js-mobile-link" href="#services">Services</a></li>
-      <li><a class="mobile-menu-link js-mobile-link" href="#about">About</a></li>
-      <li><a class="mobile-menu-link js-mobile-link" href="#contact">Contact</a></li>
+      <li><a class="mobile-menu-link js-mobile-link" href="#site" data-i18n="navVision">Vision</a></li>
+      <li><a class="mobile-menu-link js-mobile-link" href="#site-work" data-i18n="navWork">Work</a></li>
+      <li><a class="mobile-menu-link js-mobile-link" href="#site-services" data-i18n="navServices">Services</a></li>
+      <li><a class="mobile-menu-link js-mobile-link" href="#site-about" data-i18n="navAbout">About</a></li>
+      <li><a class="mobile-menu-link js-mobile-link" href="#site-contact" data-i18n="navContact">Contact</a></li>
     </ul>
+    <div class="mobile-languages" role="group" aria-label="Language" data-i18n-label="labelLanguage">
+      <button class="mobile-language js-lang" type="button" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+      <button class="mobile-language js-lang" type="button" data-lang="uk" aria-label="Українська" aria-pressed="false">UA</button>
+      <button class="mobile-language js-lang" type="button" data-lang="cs" aria-label="Čeština" aria-pressed="false">CZ</button>
+    </div>
   </div>
 </header>

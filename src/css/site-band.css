@@ -1,0 +1,50 @@
+/* Стрічка між розділами: два великі рядки їдуть назустріч один одному
+   під час прокрутки (зсув ставить js/site-parallax.js) */
+.site-band {
+  display: grid;
+  gap: 4px;
+  padding: 40px 0;
+  overflow: hidden;
+  background-color: var(--background);
+  pointer-events: none;
+  user-select: none;
+}
+
+.site-band-row {
+  width: max-content;
+  margin-left: 50%;
+  font-family: var(--font-serif);
+  font-size: 56px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: rgb(var(--accent-rgb) / 0.2);
+  transform: translateX(-50%);
+}
+
+/* другий рядок — лише контур */
+.site-band-row-outline {
+  font-style: italic;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(var(--accent-rgb) / 0.35);
+}
+
+@media (min-width: 768px) {
+  .site-band {
+    padding: 64px 0;
+  }
+
+  .site-band-row {
+    font-size: 104px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-band-row {
+    font-size: 148px;
+  }
+}
+
+.is-parallax-live .site-band-row {
+  will-change: translate;
+}

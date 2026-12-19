@@ -1,0 +1,85 @@
+.site-contact {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+/* світло з-під низу, як від увімкненої лампи */
+.site-contact-glow {
+  position: absolute;
+  bottom: -420px;
+  left: 50%;
+  width: 1100px;
+  height: 760px;
+  background: radial-gradient(closest-side, rgb(242 165 58 / 0.22), transparent);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.site-contact-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.site-contact-title {
+  max-width: 10em;
+  margin-top: 16px;
+  font-family: var(--font-serif);
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.site-contact-title em {
+  color: var(--accent);
+}
+
+.site-contact-text {
+  max-width: 28em;
+  margin: 24px 0 36px;
+  color: var(--text);
+  font-size: 18px;
+}
+
+.site-footer {
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+  background-color: var(--background);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.site-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.site-footer-logo {
+  color: var(--main);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+@media (min-width: 768px) {
+  .site-contact-title {
+    font-size: 96px;
+  }
+
+  .site-contact-text {
+    font-size: 21px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-contact-title {
+    font-size: 120px;
+  }
+}

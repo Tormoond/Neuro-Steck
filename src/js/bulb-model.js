@@ -65,31 +65,35 @@ const createGlass = (geometry, uniforms, side) =>
       depthWrite: false,
       blending: AdditiveBlending,
       vertexShader: `
-        varying vec3 vNormal, vView, vPos;
+        varying vec3 vNormal, vView, vPos, vWorldPos, vWorldNormal; varying vec2 vUv;
         void main() {
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          vNormal = normalMatrix * normal; vView = -mv.xyz; vPos = position;
+          vNormal = normalMatrix * normal; vView = -mv.xyz; vPos = position; vUv = uv;
+          vWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: `
-        uniform float uHeat, uAlpha; varying vec3 vNormal, vView, vPos;
-        float box(vec2 p, vec2 c, vec2 s, float soft) {
-          vec2 d = abs(p - c) - s;
-          return (1.0 - smoothstep(-soft, soft, d.x)) * (1.0 - smoothstep(-soft, soft, d.y));
-        }
+        uniform float uHeat, uAlpha; uniform sampler2D uEnvMap, uSmudge;
+        varying vec3 vNormal, vView, vPos, vWorldPos, vWorldNormal; varying vec2 vUv;
         void main() {
           vec3 n = normalize(vNormal), v = normalize(vView);
-          if (dot(n, v) < 0.0) n = -n;
+          float side = dot(n, v) < 0.0 ? -1.0 : 1.0;
+          n *= side;
           float facing = clamp(dot(n, v), 0.0, 1.0);
           float fresnel = pow(1.0 - facing, 3.2);
-          vec3 r = reflect(-v, n);
-          // відблиски студійних софтбоксів
-          float soft = box(r.xy, vec2(-0.62, 0.34), vec2(0.07, 0.42), 0.035);
-          soft += 0.55 * box(r.xy, vec2(0.74, 0.1), vec2(0.035, 0.5), 0.03);
-          soft += 0.4 * box(r.xy, vec2(0.36, -0.66), vec2(0.2, 0.035), 0.03);
+          // справжня студія у відблисках (панорама з kie.ai)
+          vec3 wn = vWorldNormal * side;
+          vec3 r = reflect(normalize(vWorldPos - cameraPosition), wn);
+          vec2 envUv = vec2(atan(r.z, r.x) / 6.2832 + 0.5, asin(clamp(r.y, -1.0, 1.0)) / 3.1416 + 0.5);
+          vec3 studio = texture2D(uEnvMap, envUv).rgb;
+          float reflectance = 0.04 + 0.96 * fresnel;
           vec3 rim = mix(vec3(1.0, 0.72, 0.36), vec3(0.85, 0.4, 0.12), smoothstep(-0.6, 0.6, n.x));
-          vec3 color = rim * fresnel * (0.5 + uHeat * 0.3);
-          color += vec3(1.0, 0.86, 0.64) * soft * (0.3 + uHeat * 0.1) * smoothstep(1.0, 5.0, length(vView));
+          vec3 color = rim * fresnel * (0.32 + uHeat * 0.3);
+          color += studio * studio * reflectance * 1.6 * smoothstep(1.0, 5.0, length(vView));
+          // пил і відбитки пальців на склі ловлять світло нитки
+          float smudge = texture2D(uSmudge, vUv * vec2(3.0, 1.4)).r;
+          color += vec3(1.0, 0.78, 0.5) * smudge * (0.025 + fresnel * 0.12 + uHeat * 0.22);
           // світло нитки розтікається по колбі
           float glow = exp(-dot(vPos.xy * vec2(1.0, 0.8), vPos.xy) * 1.1);
           color += vec3(1.0, 0.5, 0.13) * uHeat * (0.018 + glow * 0.05 + fresnel * 0.2);
@@ -222,7 +226,7 @@ export const createBulb = shared => {
   const uniforms = { uHeat: { value: 0 }, uAlpha: { value: 1 }, uSparks: { value: 0 }, ...shared };
   const group = new Group();
 
-  const brass = new MeshStandardMaterial({ color: 0xc08a45, metalness: 1, roughness: 0.28, transparent: true });
+  const brass = new MeshStandardMaterial({ color: 0xc08a45, metalness: 1, roughness: 0.3, transparent: true });
   const black = new MeshStandardMaterial({ color: 0x17120d, metalness: 0.35, roughness: 0.42, transparent: true });
   const wire = new MeshStandardMaterial({ color: 0x8a6a44, metalness: 1, roughness: 0.35, transparent: true });
   const solids = [brass, black, wire];
@@ -328,6 +332,9 @@ export const createBulb = shared => {
   // Світло лампи трохи перед нею, щоб освітлювати передні грані літер
   const light = new PointLight(0xffb866, 0, 0, 1.1);
   light.position.set(0, 0, 1.6);
+  // жар нитки зсередини: підсвічує низ цоколя й ніжку
+  const inner = new PointLight(0xff9a3c, 0, 3.2, 2);
+  inner.position.set(0, 0.55, 0);
 
   group.add(
     back,
@@ -336,7 +343,8 @@ export const createBulb = shared => {
     front,
     createHalo(uniforms),
     createSparks(uniforms),
-    light
+    light,
+    inner
   );
 
   const update = ({ heat, alpha, sparks }) => {
@@ -345,10 +353,21 @@ export const createBulb = shared => {
     uniforms.uAlpha.value = alpha;
     uniforms.uSparks.value = sparks;
     light.intensity = heat * heat * 26 * alpha;
+    inner.intensity = heat * heat * 9 * alpha;
     solids.forEach(material => {
       material.opacity = alpha;
     });
   };
 
-  return { group, update };
+  // латунь із текстурою: колір і рельєф насічок
+  const setTextures = ({ brass: brassMap }) => {
+    if (!brassMap.image) return;
+    brass.map = brassMap;
+    brass.bumpMap = brassMap;
+    brass.bumpScale = 0.6;
+    brass.color.set(0xd8b27a);
+    brass.needsUpdate = true;
+  };
+
+  return { group, update, setTextures };
 };

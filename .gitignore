@@ -7,3 +7,10 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 .DS_Store
+
+# секрети (ключ kie.ai)
+.env
+
+# локальні налаштування Claude Code і кадри перевірки руху (не для репозиторію)
+.claude/settings.local.json
+.impeccable/

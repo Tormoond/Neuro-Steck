@@ -1,0 +1,130 @@
+/* Класичний сайт після 3D-подорожі: спільні відступи, підписи й заголовки */
+.site {
+  position: relative;
+  z-index: 1;
+}
+
+.site-section {
+  padding: 96px 0;
+  background-color: var(--background);
+}
+
+.site-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.site-eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background-color: currentColor;
+}
+
+.site-title {
+  max-width: 14em;
+  margin-top: 16px;
+  font-family: var(--font-serif);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.site-title em {
+  color: var(--accent);
+}
+
+/* Поява блоків (клас is-shown ставить js/site-reveal.js).
+   Звичайні блоки коротко проявляються з невеликим підйомом.
+   Заголовки «вмикаються»: світло проходить рядком згори донизу (маска clip-path).
+   Пункти списків — по черзі (затримку --reveal-delay ставить скрипт). */
+.has-reveal .reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 600ms ease var(--reveal-delay, 0ms),
+    transform 700ms var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+.has-reveal .reveal.is-shown {
+  opacity: 1;
+  transform: none;
+}
+
+.has-reveal :is(.site-title, .site-hero-title, .site-contact-title).reveal {
+  opacity: 1;
+  clip-path: inset(0 -0.3em 100% -0.3em);
+  transform: translateY(0.3em);
+  transition:
+    clip-path 800ms var(--ease-out),
+    transform 800ms var(--ease-out);
+}
+
+.has-reveal :is(.site-title, .site-hero-title, .site-contact-title).reveal.is-shown {
+  clip-path: inset(-0.3em);
+  transform: none;
+}
+
+/* Менше руху: без підйому й маски, лише м'яке проявлення */
+@media (prefers-reduced-motion: reduce) {
+  .has-reveal .reveal,
+  .has-reveal :is(.site-title, .site-hero-title, .site-contact-title).reveal {
+    opacity: 0;
+    clip-path: none;
+    transform: none;
+    transition: opacity 300ms ease;
+  }
+
+  .has-reveal .reveal.is-shown,
+  .has-reveal :is(.site-title, .site-hero-title, .site-contact-title).reveal.is-shown {
+    opacity: 1;
+  }
+}
+
+/* Подорож вимкнена (або без анімації) — лишається тільки класичний сайт */
+.is-intro-off .journey,
+.is-static .journey,
+.is-intro-off .progress,
+.is-static .progress {
+  display: none;
+}
+
+.is-intro-off .scene,
+.is-static .scene {
+  visibility: hidden;
+}
+
+/* Подорож пройдена: 3D-полотно гасне за класичним сайтом */
+.is-site .scene {
+  opacity: 0;
+}
+
+@media (min-width: 768px) {
+  .site-section {
+    padding: 140px 0;
+  }
+
+  .site-title {
+    font-size: 64px;
+  }
+
+  /* Поки меню в шапці відкрите, сайт розмитий, як і 3D-сцена */
+  .site > * {
+    transition:
+      filter 450ms ease,
+      opacity 450ms ease;
+  }
+
+  .is-nav-open .site > * {
+    opacity: 0.45;
+    filter: blur(7px);
+  }
+}

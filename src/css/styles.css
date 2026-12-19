@@ -4,6 +4,7 @@
 @import url('./utils/font.css');
 
 /* 2. Скидання стилів */
+@import url('./base/modern-normalize.css');
 @import url('./base/reset.css');
 
 /* 3. Базові спільні стилі */
@@ -11,12 +12,24 @@
 @import url('./base/container.css');
 @import url('./base/section.css');
 @import url('./base/panel.css');
+@import url('./base/site.css');
+
+/* Екран завантаження та інтро */
+@import url('./loader.css');
 
 /* 4. Секції — у тому ж порядку, що й на сторінці */
 @import url('./header.css');
 @import url('./progress.css');
 @import url('./home.css');
+@import url('./vision.css');
 @import url('./work.css');
 @import url('./services.css');
 @import url('./about.css');
-@import url('./contact.css');
+
+/* 5. Класичний сайт після подорожі */
+@import url('./site-hero.css');
+@import url('./site-services.css');
+@import url('./site-band.css');
+@import url('./site-work.css');
+@import url('./site-about.css');
+@import url('./site-contact.css');

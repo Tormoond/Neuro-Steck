@@ -5,6 +5,16 @@
 .services-item {
   padding: 14px 0;
   border-top: 1px solid var(--line);
+  transition: border-color 400ms ease;
+}
+
+/* рядок, обраний у меню */
+.services-item.is-picked {
+  border-top-color: var(--accent);
+}
+
+.services-item.is-picked .services-name {
+  color: var(--accent);
 }
 
 .services-name {
@@ -15,13 +25,51 @@
 .services-text {
   margin: 2px 0 0;
   color: var(--text);
+  text-wrap: balance;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (min-aspect-ratio: 11/10) {
   .services-item {
     display: grid;
-    grid-template-columns: 120px 1fr;
+    grid-template-columns: 150px 1fr;
     align-items: baseline;
     padding: 20px 0;
+  }
+}
+
+/* невисокі телефони: розділ має вміститися на екран */
+@media (max-height: 700px) {
+  .services-list {
+    margin-top: 16px;
+  }
+
+  .services-item {
+    padding: 9px 0;
+  }
+
+  .services-name {
+    font-size: 17px;
+  }
+
+  .services-text {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+}
+
+@media (min-aspect-ratio: 11/10) and (max-height: 500px) {
+  .services-section .panel-title {
+    font-size: 26px;
+  }
+
+  .services-item {
+    grid-template-columns: 110px 1fr;
+  }
+}
+
+/* вертикальний телефон: заголовок менший, щоб кільця над ним було видно */
+@media (max-width: 767px) and (max-aspect-ratio: 11/10) {
+  .services-section .panel-title {
+    font-size: 32px;
   }
 }

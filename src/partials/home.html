@@ -2,9 +2,17 @@
   <div class="stage-pin">
     <!-- Видимі літери — 3D у сцені; цей текст для скрінрідерів і режиму без WebGL -->
     <div class="home-fallback">
-      <h1 class="home-title">Neuro-Steck</h1>
-      <p class="home-text">The future is here.</p>
+      <h1 class="home-title">
+        <span class="visually-hidden">Neuro-Steck</span>
+        <span class="wordmark" aria-hidden="true"
+          >Neuro-<svg class="wordmark-bolt"><use href="./img/icons.svg#icon-bolt"></use></svg>teck</span
+        >
+      </h1>
+      <p class="home-text" data-i18n="tagline">The future is here.</p>
     </div>
-    <p class="home-hint js-home-hint" aria-hidden="true">Scroll to switch on</p>
+    <p class="home-hint js-home-hint" aria-hidden="true">
+      <span class="home-hint-mouse" data-i18n="hint">Scroll to switch on</span>
+      <span class="home-hint-touch" data-i18n="hintTouch">Swipe up to switch on</span>
+    </p>
   </div>
 </section>

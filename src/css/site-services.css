@@ -1,0 +1,102 @@
+.site-services-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 48px;
+}
+
+.site-service {
+  padding: 32px 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background-color: var(--cards-color);
+  transition: border-color 300ms ease;
+}
+
+/* поява з js/site-reveal.js + плавна рамка при наведенні */
+.has-reveal .site-service.reveal {
+  transition:
+    border-color 300ms ease,
+    opacity 600ms ease var(--reveal-delay, 0ms),
+    transform 700ms var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+.site-service:hover,
+.site-service.is-picked {
+  border-color: rgb(var(--accent-rgb) / 0.6);
+}
+
+.site-service-number {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.site-service-name {
+  margin-top: 40px;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 400;
+}
+
+.site-service-text {
+  margin-top: 10px;
+  color: var(--text);
+  font-size: 17px;
+}
+
+/* наведення: картка не рухається, а «вмикається» — зверху розгоряється тепле світло */
+.site-service {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.site-service::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(120% 70% at 50% 0%, rgb(var(--accent-rgb) / 0.2), transparent 70%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+
+.site-service:hover::before,
+.site-service.is-picked::before {
+  opacity: 1;
+}
+
+/* планшет і ширше: три картки в ряд */
+@media (min-width: 768px) {
+  .site-services-list {
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 56px;
+  }
+
+  .site-service {
+    padding: 28px 24px 32px;
+  }
+
+  .site-service-name {
+    margin-top: 48px;
+    font-size: 28px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-services-list {
+    gap: 24px;
+    margin-top: 64px;
+  }
+
+  .site-service {
+    padding: 40px 36px 44px;
+  }
+
+  .site-service-name {
+    margin-top: 72px;
+    font-size: 32px;
+  }
+}

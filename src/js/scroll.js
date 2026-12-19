@@ -1,9 +1,12 @@
-const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { scrollToY } from './smooth-scroll';
 
+// Переліт до розділу за посиланням меню
 export const onScrollToElement = elementId => {
   const element = document.getElementById(elementId);
-  if (element) {
-    const offsetTop = element.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: offsetTop + 1, behavior: isReduced ? 'auto' : 'smooth' });
+  // секція схована (подорож вимкнена) — на самий верх
+  if (!element || !element.getClientRects().length) {
+    scrollToY(0);
+    return;
   }
+  scrollToY(element.getBoundingClientRect().top + window.scrollY + 1);
 };

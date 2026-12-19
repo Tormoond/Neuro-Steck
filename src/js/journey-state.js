@@ -9,12 +9,17 @@ export const STAGES = {
   work3: 140,
   services: 150,
   about: 160,
-  contact: 100,
 };
 
-// Номер точки маршруту камери для кожної секції (див. js/camera-path.js)
-export const STATIONS = { vision: 5, work1: 6, work2: 7, work3: 8, services: 9, about: 10, contact: 11 };
+// Номер точки маршруту камери для кожної секції (див. js/camera-path.js).
+// Після About подорож закінчується і починається класичний сайт.
+export const STATIONS = { vision: 5, work1: 6, work2: 7, work3: 8, services: 9, about: 10 };
 
+// Вужчі за це співвідношення екрани — «стовпчик»: усе по центру, об'єкти над текстом.
+// Має збігатися з (min-aspect-ratio: 11/10) у css.
+export const STACKED_ASPECT = 1.1;
+
+export const isTouch = window.matchMedia('(pointer: coarse)').matches;
 export const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const state = {
@@ -23,7 +28,8 @@ export const state = {
   sparks: 0, // кількість іскор 0…1
   warp: 0, // заломлення в момент проходу крізь скло
   inside: 0, // 0 — зовні лампи, 1 — у нейронному просторі
-  finale: 0, // лампа наприкінці: 0 — темна, 1 — увімкнена
+  menu: 0, // 1 — відкрите меню в шапці: сцена темна й розмита
+  shown: true, // подорож на екрані; false — її сховав класичний сайт, сцену не малюємо
 };
 
 export const clamp01 = v => Math.min(1, Math.max(0, v));

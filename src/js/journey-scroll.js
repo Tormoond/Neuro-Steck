@@ -11,7 +11,6 @@ const journeyRef = document.querySelector('.js-journey');
 const hintRef = document.querySelector('.js-home-hint');
 
 if (journeyRef && !document.documentElement.classList.contains('is-static')) {
-  const total = Object.values(STAGES).reduce((sum, height) => sum + height, 0) - 100;
   const timeline = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: { trigger: journeyRef, start: 'top top', end: 'bottom bottom', scrub: 1.1 },
@@ -38,15 +37,13 @@ if (journeyRef && !document.documentElement.classList.contains('is-static')) {
   let sectionStart = STAGES.home;
   let previousEnd = 290;
   Object.entries(STATIONS).forEach(([name, station]) => {
-    const isLast = name === 'contact';
     const dwell = STAGES[name] - 100;
     const ease = name === 'vision' ? 'sine.out' : 'sine.inOut';
-    to({ u: isLast ? station : station - 0.05 }, previousEnd, sectionStart, ease);
-    if (!isLast) to({ u: station + 0.05 }, sectionStart, sectionStart + dwell);
+    to({ u: station - 0.05 }, previousEnd, sectionStart, ease);
+    to({ u: station + 0.05 }, sectionStart, sectionStart + dwell);
     previousEnd = sectionStart + dwell;
     sectionStart += STAGES[name];
   });
-  to({ finale: 1 }, total - 45, total, 'power2.in');
 
   if (hintRef) {
     gsap.to(hintRef, {

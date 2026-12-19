@@ -1,42 +1,86 @@
-import { Group, Mesh, MeshStandardMaterial } from 'three';
+import { ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Shape } from 'three';
 import { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js';
 import titleFontData from '../fonts/typeface/schibsted-grotesk-800.typeface.json';
 import taglineFontData from '../fonts/typeface/newsreader-italic.typeface.json';
 import { clamp01, smooth } from './journey-state';
+import { onLanguageChange, translate } from './language';
 
 // 3D-назва, що стоїть поруч із лампою і освітлюється нею.
-const TITLE = 'NEURO-STECK';
+const BOLT = '⚡'; // стоїть замість літери S
+const BOLT_SCALE = 1.24; // блискавка трохи вища за літери
+const TITLE = `NEURO-${BOLT}TECK`;
 const TITLE_BREAK = 6; // на портретних екранах: "NEURO-" / "STECK"
 const LINE_HEIGHT = 1.2;
-const TAGLINE = 'The future is here.';
+let taglineFont = taglineFontData;
 
-const createLetters = (text, fontData, depth, bevel, frontColor) => {
+// Кирилицю для 3D-підпису завантажуємо, лише коли вибрали українську
+const ensureGlyphs = async text => {
+  if ([...text].every(char => taglineFont.glyphs[char])) return;
+  try {
+    const { default: cyrillic } = await import('../fonts/typeface/source-serif-italic-cyrillic.typeface.json');
+    taglineFont = { ...taglineFontData, glyphs: { ...cyrillic.glyphs, ...taglineFontData.glyphs } };
+  } catch (error) {
+    console.warn('Tagline letters not loaded:', error);
+  }
+};
+
+// Контур блискавки (той самий, що icon-bolt), висота 20
+const BOLT_POINTS = [
+  [9.4, 20],
+  [0, 8.1],
+  [5.3, 8.1],
+  [2.6, 0],
+  [13, 12.3],
+  [7.5, 12.3],
+];
+const createBoltShape = height => {
+  const shape = new Shape();
+  BOLT_POINTS.forEach(([x, y], i) => {
+    shape[i ? 'lineTo' : 'moveTo']((x / 20) * height, (y / 20) * height);
+  });
+  shape.closePath();
+  return shape;
+};
+
+const createLetters = (text, fontData, depth, bevel, frontColor, detail) => {
   const font = new Font(fontData);
-  return [...text].map(char => {
-    const advance = fontData.glyphs[char].ha / fontData.resolution;
-    if (char === ' ') return { advance };
-    const geometry = new TextGeometry(char, {
-      font,
-      size: 1,
+  const capHeight = Math.max(...font.generateShapes('E', 1)[0].getPoints().map(p => p.y));
+  const shapes = new Map(); // однакові літери ділять одну геометрію
+  const createShape = char => {
+    const isBolt = char === BOLT;
+    const extrude = {
       depth,
-      curveSegments: 10,
+      curveSegments: detail.curve,
       bevelEnabled: true,
       bevelThickness: bevel,
       bevelSize: bevel * 0.6,
-      bevelSegments: 3,
-    });
+      bevelSegments: detail.bevel,
+    };
+    const geometry = isBolt
+      ? new ExtrudeGeometry(createBoltShape(capHeight * BOLT_SCALE), extrude)
+      : new TextGeometry(char, { font, size: 1, ...extrude });
     geometry.computeBoundingBox();
     const { min, max } = geometry.boundingBox;
     const cx = (max.x + min.x) / 2;
-    const cy = (max.y + min.y) / 2;
+    const cy = isBolt ? capHeight / 2 : (max.y + min.y) / 2;
     const cap = max.y; // translate нижче змінює boundingBox
-    geometry.translate(-cx, -cy, -depth / 2);
+    geometry.translate(-cx, -(max.y + min.y) / 2, -depth / 2);
+    return { geometry, cx, cy, cap };
+  };
+
+  return [...text].map(char => {
+    const isBolt = char === BOLT;
+    const glyph = fontData.glyphs[char];
+    const advance = isBolt ? capHeight * 0.84 : (glyph || fontData.glyphs[' ']).ha / fontData.resolution;
+    if (char === ' ' || (!glyph && !isBolt)) return { advance };
+    if (!shapes.has(char)) shapes.set(char, createShape(char));
+    const { geometry, cx, cy, cap } = shapes.get(char);
     const front = new MeshStandardMaterial({
-      color: frontColor,
+      color: isBolt ? 0xffc14d : frontColor,
       roughness: 0.45,
       metalness: 0.1,
-      emissive: 0xffdcae,
+      emissive: isBolt ? 0xffa726 : 0xffdcae,
       transparent: true,
     });
     const side = new MeshStandardMaterial({
@@ -46,15 +90,15 @@ const createLetters = (text, fontData, depth, bevel, frontColor) => {
       emissive: 0x7a3c08,
       transparent: true,
     });
-    return { advance, cx, cy, cap, mesh: new Mesh(geometry, [front, side]), x: 0, y: 0 };
+    return { advance, cx, cy, cap, glow: isBolt ? 3 : 1, mesh: new Mesh(geometry, [front, side]), x: 0, y: 0 };
   });
 };
 
 // Розставляє літери в рядок (або два) і повертає ширину
-const arrange = (letters, breakAt) => {
+const arrange = (letters, breakAt, isCentered) => {
   let pen = 0;
   let line = 0;
-  let width = 0;
+  const lineWidths = [];
   letters.forEach((letter, i) => {
     if (breakAt && i === breakAt) {
       pen = 0;
@@ -63,15 +107,27 @@ const arrange = (letters, breakAt) => {
     letter.x = pen + (letter.cx || 0);
     letter.y = (letter.cy || 0) - line * LINE_HEIGHT;
     pen += letter.advance;
-    width = Math.max(width, pen);
+    letter.line = line;
+    lineWidths[line] = pen;
   });
+  const width = Math.max(...lineWidths);
+  if (isCentered) {
+    letters.forEach(letter => {
+      letter.x += (width - lineWidths[letter.line]) / 2;
+    });
+  }
   return width;
 };
 
-export const createTitle = () => {
+export const createTitle = async () => {
+  await ensureGlyphs(translate('tagline'));
   const group = new Group();
-  const title = createLetters(TITLE, titleFontData, 0.28, 0.03, 0xf6eee0);
-  const tagline = createLetters(TAGLINE, taglineFontData, 0.05, 0.008, 0xfbecce);
+  const title = createLetters(TITLE, titleFontData, 0.28, 0.03, 0xf6eee0, { curve: 10, bevel: 3 });
+  const createTagline = () => createLetters(translate('tagline'), taglineFont, 0.05, 0.008, 0xfbecce, { curve: 6, bevel: 1 });
+  let tagline = createTagline();
+  let taglineStart = 1.9;
+  let now = 0;
+  let frame = null;
   const titleGroup = new Group();
   const taglineGroup = new Group();
   title.forEach(l => l.mesh && titleGroup.add(l.mesh));
@@ -79,22 +135,26 @@ export const createTitle = () => {
   group.add(titleGroup, taglineGroup);
 
   // left/top/width — у світових одиницях площини z = 0
-  const layout = ({ left, top, width, portrait }) => {
-    const scale = width / arrange(title, portrait ? TITLE_BREAK : 0);
+  const layout = params => {
+    frame = params;
+    const { left, top, width, portrait } = params;
+    const scale = width / arrange(title, portrait ? TITLE_BREAK : 0, portrait);
     const cap = title[0].cap * scale;
     const baseline = portrait ? top - cap : top - cap / 2;
     titleGroup.position.set(left, baseline, 0);
     titleGroup.scale.setScalar(scale);
 
-    const tagScale = Math.min(scale * 0.42, (width * 0.9) / arrange(tagline, 0));
+    const taglineWidth = arrange(tagline, 0);
+    const tagScale = Math.min(scale * 0.42, (width * 0.9) / taglineWidth);
+    const taglineLeft = portrait ? left + (width - taglineWidth * tagScale) / 2 : left + scale * 0.03;
     const lastBaseline = baseline - (portrait ? LINE_HEIGHT * scale : 0);
-    taglineGroup.position.set(left + scale * 0.03, lastBaseline - cap * 0.45 - tagline[0].cap * tagScale, 0);
+    taglineGroup.position.set(taglineLeft, lastBaseline - cap * 0.45 - (tagline[0].cap || 0) * tagScale, 0);
     taglineGroup.scale.setScalar(tagScale);
   };
 
   // Літери прилітають одна за одною після завантаження, fade прибирає їх за скролом
   const animate = (letters, { time, start, stagger, from, fade, emissive }) => {
-    letters.forEach(({ mesh, x, y }, i) => {
+    letters.forEach(({ mesh, x, y, glow }, i) => {
       if (!mesh) return;
       const p = clamp01((time - start - i * stagger) / 1.3);
       const k = Math.pow(1 - p, 4);
@@ -105,11 +165,12 @@ export const createTitle = () => {
       mesh.material.forEach(material => {
         material.opacity = opacity;
       });
-      mesh.material[0].emissiveIntensity = emissive;
+      mesh.material[0].emissiveIntensity = emissive * glow;
     });
   };
 
   const update = (time, heat, fade) => {
+    now = time;
     group.visible = fade > 0.002;
     if (!group.visible) return;
     animate(title, {
@@ -122,13 +183,29 @@ export const createTitle = () => {
     });
     animate(tagline, {
       time,
-      start: 1.9,
+      start: taglineStart,
       stagger: 0.03,
       from: { x: 0, y: -0.7, z: -1, rx: -1.5, ry: 0 },
       fade,
       emissive: 0.42 + heat * 0.2,
     });
   };
+
+  onLanguageChange(async () => {
+    const text = translate('tagline');
+    await ensureGlyphs(text);
+    if (text !== translate('tagline')) return; // поки завантажували, мову змінили ще раз
+    tagline.forEach(({ mesh }) => {
+      if (!mesh) return;
+      taglineGroup.remove(mesh);
+      mesh.geometry.dispose();
+      mesh.material.forEach(material => material.dispose());
+    });
+    tagline = createTagline();
+    tagline.forEach(l => l.mesh && taglineGroup.add(l.mesh));
+    taglineStart = now + 0.1;
+    if (frame) layout(frame);
+  });
 
   return { group, layout, update };
 };

@@ -1,0 +1,176 @@
+/* Перший екран класичного сайту. Верх прозорий: нейромережа подорожі
+   розчиняється в ньому, коли сайт підіймається знизу. */
+.site-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 120px 0 80px;
+  overflow: hidden;
+  background: linear-gradient(transparent, var(--background) 38%);
+  text-align: center;
+}
+
+/* Шари глибини: сяйво й вогники пливуть з різною швидкістю (js/site-parallax.js) */
+.site-hero-depth {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.site-hero-glow,
+.site-hero-orb {
+  position: absolute;
+  border-radius: 50%;
+}
+
+/* тепле сяйво за заголовком */
+.site-hero-glow {
+  top: 50%;
+  left: 50%;
+  width: 900px;
+  height: 900px;
+  background: radial-gradient(closest-side, rgb(var(--accent-rgb) / 0.16), transparent);
+  transform: translate(-50%, -50%);
+}
+
+/* розмиті золоті вогники на різній «глибині» */
+.site-hero-orb {
+  background: radial-gradient(closest-side, rgb(242 175 80 / 0.5), rgb(242 165 58 / 0.12) 55%, transparent);
+}
+
+.site-hero-orb-1 {
+  top: 18%;
+  left: 8%;
+  width: 140px;
+  height: 140px;
+}
+
+.site-hero-orb-2 {
+  top: 68%;
+  left: 14%;
+  width: 22px;
+  height: 22px;
+  background: radial-gradient(closest-side, rgb(255 226 170 / 0.9), transparent);
+}
+
+.site-hero-orb-3 {
+  top: 26%;
+  right: 10%;
+  width: 70px;
+  height: 70px;
+}
+
+.site-hero-orb-4 {
+  top: 76%;
+  right: 18%;
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(closest-side, rgb(255 226 170 / 0.95), transparent);
+}
+
+.site-hero-orb-5 {
+  top: 6%;
+  left: 52%;
+  width: 260px;
+  height: 260px;
+  opacity: 0.45;
+}
+
+.site-hero-inner {
+  position: relative;
+}
+
+/* прокрутили далі — перший екран відпливає й гасне */
+.has-parallax .site-hero-inner {
+  opacity: calc(1 + min(0, var(--progress, 0)) * 1.5);
+}
+
+.site-eyebrow-bolt {
+  width: 12px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* у першому екрані замість рисочки — блискавка */
+.site-hero .site-eyebrow::before {
+  display: none;
+}
+
+.site-hero-title {
+  max-width: 11em;
+  margin: 20px auto 0;
+  font-family: var(--font-serif);
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.site-hero-title em {
+  color: var(--accent);
+}
+
+.site-hero-text {
+  max-width: 30em;
+  margin: 24px auto 0;
+  color: var(--text);
+  font-size: 18px;
+  text-wrap: balance;
+}
+
+.site-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 36px;
+}
+
+.is-intro-off .site-hero,
+.is-static .site-hero {
+  background: none;
+}
+
+@media (min-width: 768px) {
+  .site-hero-title {
+    font-size: 96px;
+  }
+
+  .site-hero-text {
+    font-size: 21px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-hero-title {
+    font-size: 128px;
+  }
+}
+
+@media (max-height: 500px) {
+  .site-hero {
+    padding: 80px 0 40px;
+  }
+
+  .site-hero-title {
+    font-size: 48px;
+  }
+
+  .site-hero-text {
+    margin-top: 12px;
+  }
+
+  .site-hero-actions {
+    margin-top: 20px;
+  }
+}
+
+/* шари готуються до руху, лише поки класичний сайт на екрані (js/site-parallax.js) */
+.is-parallax-live .site-hero-glow,
+.is-parallax-live .site-hero-orb,
+.is-parallax-live .site-hero-inner {
+  will-change: translate;
+}

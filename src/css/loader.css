@@ -82,6 +82,12 @@
   overflow: visible;
 }
 
+/* окремі шари: обертаються без перемальовування */
+.loader-ring-main,
+.loader-ring-ticks {
+  will-change: transform;
+}
+
 .loader-ring-ticks {
   stroke: rgb(150 128 100 / 0.45);
   stroke-width: 1.5;

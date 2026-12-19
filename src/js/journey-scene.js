@@ -73,6 +73,9 @@ const LensShader = {
 // Віддаємо керування браузеру, щоб підготовка сцени не заморожувала сторінку
 const pause = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms));
 
+// Дрібний крок для екрана завантаження: part — яка частина етапу вже готова (0…1)
+const report = (stage, part) => document.dispatchEvent(new CustomEvent('scenestep', { detail: { stage, part } }));
+
 // Репетиція: проганяємо work(), але замість малювання лише віддаємо шейдери на
 // компіляцію. Відеодрайвер збирає їх паралельно, а сторінка тим часом жива.
 const rehearse = (renderer, work) => {
@@ -177,10 +180,13 @@ export const initScene = async (canvasRef, context) => {
     uNebula: { value: null },
   };
   const bulb = createBulb(shared);
+  report('sceneready', 0.2);
   await pause();
   const title = await createTitle();
+  report('sceneready', 0.35);
   await pause();
   const space = createNeuralSpace(shared);
+  report('sceneready', 0.5);
   await pause();
   scene.add(createParallax(shared), bulb.group, title.group); // space додаємо пізніше, див. «Прогрів»
 
@@ -314,6 +320,7 @@ export const initScene = async (canvasRef, context) => {
   if (isReduced) scene.add(space.group);
 
   const textures = await texturesLoading;
+  report('sceneready', 0.6);
   shared.uEnvMap.value = textures.env;
   bulb.setTextures(textures);
   const laterLoading = loadLaterTextures().then(later => {
@@ -325,6 +332,7 @@ export const initScene = async (canvasRef, context) => {
   });
   rehearse(renderer, () => drawAs(firstView));
   await whenCompiled(renderer);
+  report('sceneready', 0.85);
   draft.dispose();
   scene.environment = textures.env.image
     ? generator.fromEquirectangular(textures.env).texture
@@ -369,6 +377,12 @@ export const initScene = async (canvasRef, context) => {
   });
 
   let time = 0;
+  // До 100% сцену повністю закриває екран завантаження: не малюємо її щокадру,
+  // щоб відеокарта встигала плавно показувати лічильник
+  let isCovered = document.documentElement.classList.contains('has-loader');
+  document.addEventListener('loaderfull', () => {
+    isCovered = false;
+  });
   // екран завантаження зник — заголовок злітається вже на очах
   document.addEventListener('loaderdone', () => {
     time = 0;
@@ -391,6 +405,7 @@ export const initScene = async (canvasRef, context) => {
     }
     // подорож прокручена або вимкнена — полотно сховане, не малюємо
     if (!state.shown) return;
+    if (isCovered && document.documentElement.classList.contains('has-loader')) return;
 
     // Адаптивна якість: якщо відеокарта не встигає, зменшуємо роздільність.
     // До малювання: нова роздільність очищає полотно, і кадр одразу малюється наново
@@ -414,12 +429,13 @@ export const initScene = async (canvasRef, context) => {
   document.dispatchEvent(new Event('sceneready'));
 
   scene.add(space.group);
-  for (const view of nextViews) {
+  for (const [index, view] of nextViews.entries()) {
     rehearse(renderer, () => drawAs(view));
     await whenCompiled(renderer);
     await new Promise(resolve => {
       warmUp = { view, resolve };
     });
+    report('scenewarm', (index + 1) / (nextViews.length + 1));
   }
   isWarm = true;
   await laterLoading;

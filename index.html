@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0806" />
+    <link rel="icon" type="image/svg+xml" href="/Neuro-Steck/assets/favicon-b63aac21.svg" />
+    <link rel="preload" href="/Neuro-Steck/assets/schibsted-grotesk-latin-400-normal-437cd97c.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/Neuro-Steck/assets/schibsted-grotesk-latin-800-normal-46876fbd.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Вимкнене «Intro» запам'ятовується: ставимо клас ще до першого кадру,
+         щоб лампа не блимнула перед класичним сайтом (див. js/intro-toggle.js).
+         З увімкненим Intro сайт спершу закриває екран завантаження (js/hero-loader.js);
+         якщо скрипти так і не запрацюють, через 25 с він зникає сам. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          if (localStorage.getItem('neuro-steck-intro') === 'off') root.classList.add('is-intro-off');
+        } catch (error) {}
+        var isReduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (root.classList.contains('is-intro-off') || isReduced) return;
+        root.classList.add('has-loader');
+        setTimeout(function () {
+          root.classList.remove('has-loader');
+        }, 25000);
+      })();
+    </script>
+    <title>Neuro-Steck — The future is here</title>
+    
+    <script type="module" crossorigin src="/Neuro-Steck/commonHelpers.js"></script>
+    <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/vendor-1258fd73.js">
+    <link rel="stylesheet" href="/Neuro-Steck/assets/index-c69636f2.css">
+    <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/journey-156ec48b.js">
+    <script>if (!document.documentElement.classList.contains('is-intro-off') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ["/Neuro-Steck/assets/journey-scene-c41a0baa.js","/Neuro-Steck/assets/three-9883a97f.js"].forEach(href => { const link = document.createElement('link'); link.rel = 'modulepreload'; link.crossOrigin = ''; link.href = href; document.head.append(link); }), ["/Neuro-Steck/assets/brass-66f171dc.webp","/Neuro-Steck/assets/studio-env-a08286fe.webp"].forEach(href => { const link = document.createElement('link'); link.rel = 'preload'; link.as = 'image'; link.crossOrigin = 'anonymous'; link.href = href; document.head.append(link); });</script>
+  </head>
+  <body>
+    <!-- Екран завантаження «приціл»: лічильник 0–100% у кільці, яке сходиться разом зі справжнім
+     завантаженням 3D-сцени. На 100% приціл фіксується, число змінюється назвою, а далі екран
+     розчиняється в лампу (див. js/hero-loader.js).
+     Видимий лише з класом has-loader на <html> — його ставить скрипт в index.html. -->
+<div class="loader js-loader" role="progressbar" aria-label="Loading Neuro-Steck" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <!-- Сцена 1920×1080, масштабується під екран -->
+  <div class="loader-stage js-loader-stage">
+    <div class="loader-scene js-loader-scene">
+      <div class="loader-light js-loader-light"></div>
+
+      <div class="loader-ring js-loader-ring">
+        <svg class="loader-ring-main js-loader-ring-main" viewBox="-500 -500 1000 1000">
+          <circle class="js-loader-lit" r="410" fill="none" stroke-width="2" stroke-dasharray="22 18" />
+        </svg>
+        <svg class="loader-ring-ticks js-loader-ring-ticks" viewBox="-500 -500 1000 1000">
+          <g class="js-loader-ticks"></g>
+        </svg>
+        <svg viewBox="-500 -500 1000 1000"><g class="loader-marks js-loader-marks"></g></svg>
+      </div>
+      <div class="loader-shock js-loader-shock"></div>
+      <div class="loader-shock js-loader-shock"></div>
+
+      <div class="loader-line loader-line--left">
+        <svg class="js-loader-line-left" width="522" height="40">
+          <line class="js-loader-lit" x1="0" y1="20" x2="510" y2="20" stroke-width="2" stroke-dasharray="14 12" />
+          <circle cx="514" cy="20" r="4" />
+          <line class="loader-line-cap" x1="514" y1="10" x2="514" y2="30" />
+        </svg>
+      </div>
+      <div class="loader-line loader-line--right">
+        <svg class="js-loader-line-right" width="522" height="40">
+          <line class="js-loader-lit" x1="12" y1="20" x2="522" y2="20" stroke-width="2" stroke-dasharray="14 12" />
+          <circle cx="8" cy="20" r="4" />
+          <line class="loader-line-cap" x1="8" y1="10" x2="8" y2="30" />
+        </svg>
+      </div>
+      <p class="loader-readout loader-readout--left js-loader-readout">ASSETS<b class="js-loader-assets">0/0</b></p>
+      <p class="loader-readout loader-readout--right js-loader-readout js-loader-target">
+        TARGET<b class="js-loader-target-value">LOCKING</b>
+      </p>
+
+      <p class="loader-eyebrow js-loader-eyebrow">
+        <svg class="loader-eyebrow-bolt"><use href="/Neuro-Steck/assets/icons-1ee69144.svg#icon-bolt"></use></svg>
+        AI · Automation · Web
+      </p>
+
+      <!-- лічильник 0–100% -->
+      <div class="loader-word loader-count js-loader-count" aria-hidden="true">
+        <span class="loader-word-outline js-loader-count-outline"><span class="loader-count-number js-loader-number">0</span><small>%</small></span>
+        <span class="loader-word-hot js-loader-count-hot"><span class="loader-count-number js-loader-number">0</span><small>%</small></span>
+        <span class="loader-word-glow js-loader-count-glow"><span class="loader-count-number">100</span><small>%</small></span>
+        <span class="loader-word-solid js-loader-count-solid"><span class="loader-count-number">100</span><small>%</small></span>
+      </div>
+
+      <!-- назва, що приходить на місце «100%» -->
+      <div class="loader-word loader-brand js-loader-brand" aria-hidden="true">
+        <span class="loader-word-outline js-loader-brand-outline"
+          >Neuro-<svg class="loader-brand-bolt"><use href="/Neuro-Steck/assets/icons-1ee69144.svg#icon-bolt"></use></svg>teck</span
+        >
+        <span class="loader-word-glow js-loader-brand-glow"
+          >Neuro-<svg class="loader-brand-bolt"><use href="/Neuro-Steck/assets/icons-1ee69144.svg#icon-bolt"></use></svg>teck</span
+        >
+        <span class="loader-word-solid js-loader-brand-solid"
+          >Neuro-<svg class="loader-brand-bolt"><use href="/Neuro-Steck/assets/icons-1ee69144.svg#icon-bolt"></use></svg>teck</span
+        >
+      </div>
+
+      <p class="loader-sub js-loader-sub">Your business, on autopilot.</p>
+    </div>
+  </div>
+</div>
+
+    <canvas class="scene js-scene" aria-hidden="true"></canvas>
+
+    <header class="header js-header">
+  <a class="header-logo js-nav-link" href="#home" aria-label="Neuro-Steck home" data-i18n-label="labelHome">
+    <span class="wordmark logo-wordmark" aria-hidden="true"
+      ><span class="logo-word logo-word-left">Neuro-</span
+      ><span class="logo-bolt js-logo-bolt"
+        ><svg class="wordmark-bolt"><use href="/Neuro-Steck/assets/icons-1ee69144.svg#icon-bolt"></use></svg></span
+      ><span class="logo-word logo-word-right">teck</span></span
+    >
+  </a>
+
+  <div class="header-actions">
+    <!-- Вмикає й вимикає 3D-подорож; без неї сайт одразу класичний -->
+    <button
+      class="intro-switch js-intro-toggle"
+      type="button"
+      role="switch"
+      aria-checked="true"
+      aria-label="Intro animation"
+      data-i18n-label="labelIntro"
+    >
+      <span data-i18n="intro">Intro</span>
+      <span class="intro-switch-track" aria-hidden="true"></span>
+    </button>
+
+    <nav class="nav-box js-nav-box" aria-label="Main" data-i18n-label="labelMain">
+      <div class="nav-row">
+        <button class="nav-trigger js-nav-trigger" type="button" aria-expanded="false" aria-controls="submenu-services">
+          <span data-i18n="navServices">Services</span> <span class="nav-plus" aria-hidden="true"></span>
+        </button>
+        <button class="nav-trigger js-nav-trigger" type="button" aria-expanded="false" aria-controls="submenu-studio">
+          <span data-i18n="navStudio">Studio</span> <span class="nav-plus" aria-hidden="true"></span>
+        </button>
+        <a class="nav-contact js-nav-contact js-nav-link" href="#site-contact">
+          <span class="nav-bracket" aria-hidden="true">(</span>
+          <span class="nav-contact-word" data-i18n="navContact">Contact</span>
+          <span class="nav-bracket" aria-hidden="true">)</span>
+        </a>
+        <div class="nav-language">
+          <button
+            class="nav-trigger js-nav-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="submenu-language"
+          >
+            <span class="visually-hidden" data-i18n="labelLanguage">Language</span>
+            <span class="nav-lang-current js-lang-current">EN</span> <span class="nav-plus" aria-hidden="true"></span>
+          </button>
+          <!-- Вузька смужка під кодом мови: лише інші мови -->
+          <div class="nav-strip js-nav-strip">
+            <ul class="nav-strip-list js-nav-submenu" id="submenu-language">
+              <li>
+                <button class="nav-lang js-lang" type="button" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+              </li>
+              <li>
+                <button class="nav-lang js-lang" type="button" data-lang="uk" aria-label="Українська" aria-pressed="false">UA</button>
+              </li>
+              <li>
+                <button class="nav-lang js-lang" type="button" data-lang="cs" aria-label="Čeština" aria-pressed="false">CZ</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-drop js-nav-drop">
+        <ul class="nav-submenu js-nav-submenu" id="submenu-services">
+          <li>
+            <a class="nav-sublink js-nav-link js-service-link" href="#site-services" data-service="think"><span class="nav-sublink-text" data-i18n="navStrategy">AI Strategy</span></a>
+          </li>
+          <li>
+            <a class="nav-sublink js-nav-link js-service-link" href="#site-services" data-service="build"><span class="nav-sublink-text" data-i18n="navAutomation">Agents &amp; Automation</span></a>
+          </li>
+          <li>
+            <a class="nav-sublink js-nav-link js-service-link" href="#site-services" data-service="launch"><span class="nav-sublink-text" data-i18n="navIntegration">Integration &amp; Launch</span></a>
+          </li>
+        </ul>
+        <ul class="nav-submenu js-nav-submenu" id="submenu-studio">
+          <li><a class="nav-sublink js-nav-link" href="#site"><span class="nav-sublink-text" data-i18n="navVision">Vision</span></a></li>
+          <li><a class="nav-sublink js-nav-link" href="#site-work"><span class="nav-sublink-text" data-i18n="navWork">Work</span></a></li>
+          <li><a class="nav-sublink js-nav-link" href="#site-about"><span class="nav-sublink-text" data-i18n="navAbout">About</span></a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <button class="header-menu-btn js-open-menu" type="button" aria-label="Open menu" data-i18n-label="labelOpenMenu">
+      <svg class="header-menu-icon" width="24" height="24">
+        <use href="/Neuro-Steck/assets/icons-1ee69144.svg#icon-burger"></use>
+      </svg>
+    </button>
+  </div>
+
+  <div class="mobile-menu js-mobile-menu">
+    <button class="mobile-menu-close js-close-menu" type="button" aria-label="Close menu" data-i18n-label="labelCloseMenu">
+      <svg width="24" height="24">
+        <use href="/Neuro-Steck/assets/icons-1ee69144.svg#icon-close"></use>
+      </svg>
+    </button>
+    <ul class="mobile-menu-list">
+      <li><a class="mobile-menu-link js-mobile-link" href="#site" data-i18n="navVision">Vision</a></li>
+      <li><a class="mobile-menu-link js-mobile-link" href="#site-work" data-i18n="navWork">Work</a></li>
+      <li><a class="mobile-menu-link js-mobile-link" href="#site-services" data-i18n="navServices">Services</a></li>
+      <li><a class="mobile-menu-link js-mobile-link" href="#site-about" data-i18n="navAbout">About</a></li>
+      <li><a class="mobile-menu-link js-mobile-link" href="#site-contact" data-i18n="navContact">Contact</a></li>
+    </ul>
+    <div class="mobile-languages" role="group" aria-label="Language" data-i18n-label="labelLanguage">
+      <button class="mobile-language js-lang" type="button" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+      <button class="mobile-language js-lang" type="button" data-lang="uk" aria-label="Українська" aria-pressed="false">UA</button>
+      <button class="mobile-language js-lang" type="button" data-lang="cs" aria-label="Čeština" aria-pressed="false">CZ</button>
+    </div>
+  </div>
+</header>
+
+    <nav class="progress js-progress" aria-label="Sections" data-i18n-label="labelSections">
+  <span class="progress-thread" aria-hidden="true"><span class="progress-light js-progress-light"></span></span>
+  <a class="progress-link js-nav-link" href="#home"><span data-i18n="navBulb">Bulb</span></a>
+  <a class="progress-link js-nav-link" href="#vision"><span data-i18n="navVision">Vision</span></a>
+  <a class="progress-link js-nav-link" href="#work"><span data-i18n="navWork">Work</span></a>
+  <a class="progress-link js-nav-link" href="#services"><span data-i18n="navServices">Services</span></a>
+  <a class="progress-link js-nav-link" href="#about"><span data-i18n="navAbout">About</span></a>
+</nav>
+
+    <main class="journey js-journey">
+      <section class="stage home-section" id="home">
+  <div class="stage-pin">
+    <!-- Видимі літери — 3D у сцені; цей текст для скрінрідерів і режиму без WebGL -->
+    <div class="home-fallback">
+      <h1 class="home-title">
+        <span class="visually-hidden">Neuro-Steck</span>
+        <span class="wordmark" aria-hidden="true"
+          >Neuro-<svg class="wordmark-bolt"><use href="/Neuro-Steck/assets/icons-1ee69144.svg#icon-bolt"></use></svg>teck</span
+        >
+      </h1>
+      <p class="home-text" data-i18n="tagline">The future is here.</p>
+    </div>
+    <p class="home-hint js-home-hint" aria-hidden="true">
+      <span class="home-hint-mouse" data-i18n="hint">Scroll to switch on</span>
+      <span class="home-hint-touch" data-i18n="hintTouch">Swipe up to switch on</span>
+    </p>
+  </div>
+</section>
+
+      <section class="stage vision-section" id="vision">
+  <div class="stage-pin">
+    <div class="container">
+      <div class="panel vision-panel js-panel">
+        <h2 class="vision-title js-panel-title" data-i18n="visionTitle">Neural ideas. <em>Switched on.</em></h2>
+        <p class="vision-text" data-i18n="visionText">
+          We design and build AI products that plug straight into your business.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+      <div class="work" id="work">
+  <section class="stage work-section" aria-label="Project 1" data-i18n-label="work1Label">
+    <div class="stage-pin">
+      <div class="container">
+        <article class="panel js-panel">
+          <h2 class="panel-title js-panel-title" data-i18n="work1Title">Project name 1</h2>
+          <p class="work-type" data-i18n="work1Type">AI agent</p>
+          <p class="panel-text" data-i18n="work1Text">
+            Placeholder project. Replace this line with what you built and for whom.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="stage work-section" aria-label="Project 2" data-i18n-label="work2Label">
+    <div class="stage-pin">
+      <div class="container">
+        <article class="panel panel-right js-panel">
+          <h2 class="panel-title js-panel-title" data-i18n="work2Title">Project name 2</h2>
+          <p class="work-type" data-i18n="work2Type">Automation</p>
+          <p class="panel-text" data-i18n="work2Text">
+            Placeholder project. Replace this line with the problem it solved.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="stage work-section" aria-label="Project 3" data-i18n-label="work3Label">
+    <div class="stage-pin">
+      <div class="container">
+        <article class="panel js-panel">
+          <h2 class="panel-title js-panel-title" data-i18n="work3Title">Project name 3</h2>
+          <p class="work-type" data-i18n="work3Type">Web product</p>
+          <p class="panel-text" data-i18n="work3Text">
+            Placeholder project. Replace this line with the result it brought.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</div>
+
+      <section class="stage services-section" id="services">
+  <div class="stage-pin">
+    <div class="container">
+      <div class="panel js-panel">
+        <h2 class="panel-title js-panel-title" data-i18n="servicesTitle">Think. Build. Launch.</h2>
+        <dl class="services-list">
+          <div class="services-item js-service-item" data-service="think">
+            <dt class="services-name" data-i18n="thinkName">Think</dt>
+            <dd class="services-text" data-i18n="thinkText">We find where AI actually saves you time.</dd>
+          </div>
+          <div class="services-item js-service-item" data-service="build">
+            <dt class="services-name" data-i18n="buildName">Build</dt>
+            <dd class="services-text" data-i18n="buildText">Agents, automations and websites, made to fit.</dd>
+          </div>
+          <div class="services-item js-service-item" data-service="launch">
+            <dt class="services-name" data-i18n="launchName">Launch</dt>
+            <dd class="services-text" data-i18n="launchText">We connect it to your tools and switch it on.</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+      <section class="stage about-section" id="about">
+  <div class="stage-pin">
+    <div class="container">
+      <div class="panel panel-wide about-panel js-panel">
+        <div class="about-content">
+          <h2 class="panel-title js-panel-title" data-i18n="aboutTitle">The person behind the light</h2>
+          <p class="panel-text" data-i18n="aboutText">
+            Tell visitors who you are and why you started Neuro-Steck.
+          </p>
+        </div>
+        <picture>
+          <source srcset="/Neuro-Steck/assets/about-portrait-712c8266.webp " type="image/webp" />
+          <img
+            class="about-img"
+            src="/Neuro-Steck/assets/about-portrait-fe12ca13.jpg"
+            alt="Portrait of the Neuro-Steck founder by a tall window"
+            data-i18n-label="aboutPhoto"
+            loading="lazy"
+            decoding="async"
+            width="538"
+            height="813"
+          />
+        </picture>
+      </div>
+    </div>
+  </div>
+</section>
+
+    </main>
+
+    <div class="site js-site">
+      <!-- Класичний сайт: починається там, де закінчується 3D-подорож -->
+<section class="site-hero" id="site">
+  <!-- Шари глибини (js/site-parallax.js): сяйво й вогники пливуть з різною швидкістю -->
+  <div class="site-hero-depth" aria-hidden="true">
+    <span class="site-hero-glow" data-parallax="0.35"></span>
+    <span class="site-hero-orb site-hero-orb-1" data-parallax="0.6"></span>
+    <span class="site-hero-orb site-hero-orb-2" data-parallax="-0.3"></span>
+    <span class="site-hero-orb site-hero-orb-3" data-parallax="0.25"></span>
+    <span class="site-hero-orb site-hero-orb-4" data-parallax="-0.5"></span>
+    <span class="site-hero-orb site-hero-orb-5" data-parallax="0.45"></span>
+  </div>
+  <div class="container site-hero-inner" data-parallax="0.3" data-parallax-progress>
+    <p class="site-eyebrow reveal js-reveal">
+      <svg class="site-eyebrow-bolt" aria-hidden="true"><use href="/Neuro-Steck/assets/icons-1ee69144.svg#icon-bolt"></use></svg>
+      <span data-i18n="siteEyebrow">AI studio</span>
+    </p>
+    <h2 class="site-hero-title reveal js-reveal" data-i18n="visionTitle">Neural ideas. <em>Switched on.</em></h2>
+    <p class="site-hero-text reveal js-reveal" data-i18n="visionText">
+      We design and build AI products that plug straight into your business.
+    </p>
+    <div class="site-hero-actions reveal js-reveal">
+      <a class="btn btn-primary js-nav-link" href="#site-contact" data-i18n="contactButton">Write to us</a>
+      <a class="btn btn-secondary js-nav-link" href="#site-work" data-i18n="siteCtaWork">See projects</a>
+    </div>
+  </div>
+</section>
+
+      <section class="site-section site-services" id="site-services">
+  <div class="container">
+    <p class="site-eyebrow reveal js-reveal" data-i18n="navServices">Services</p>
+    <h2 class="site-title reveal js-reveal" data-i18n="servicesTitle">Think. Build. Launch.</h2>
+    <ul class="site-services-list">
+      <li class="site-service reveal js-reveal js-service-item" data-service="think" data-parallax="0" data-parallax-from="768">
+        <span class="site-service-number" aria-hidden="true" data-parallax="-0.1">01</span>
+        <h3 class="site-service-name" data-i18n="thinkName">Think</h3>
+        <p class="site-service-text" data-i18n="thinkText">We find where AI actually saves you time.</p>
+      </li>
+      <li class="site-service reveal js-reveal js-service-item" data-service="build" data-parallax="0.06" data-parallax-from="768">
+        <span class="site-service-number" aria-hidden="true" data-parallax="-0.1">02</span>
+        <h3 class="site-service-name" data-i18n="buildName">Build</h3>
+        <p class="site-service-text" data-i18n="buildText">Agents, automations and websites, made to fit.</p>
+      </li>
+      <li class="site-service reveal js-reveal js-service-item" data-service="launch" data-parallax="0.12" data-parallax-from="768">
+        <span class="site-service-number" aria-hidden="true" data-parallax="-0.1">03</span>
+        <h3 class="site-service-name" data-i18n="launchName">Launch</h3>
+        <p class="site-service-text" data-i18n="launchText">We connect it to your tools and switch it on.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+      <!-- Стрічка між розділами: два великі рядки їдуть назустріч один одному під час прокрутки -->
+<div class="site-band" aria-hidden="true">
+  <p class="site-band-row" data-parallax-x="-0.6">AI · Automation · Web · AI · Automation · Web · AI · Automation · Web ·</p>
+  <p class="site-band-row site-band-row-outline" data-parallax-x="0.6">
+    Think · Build · Launch · Think · Build · Launch · Think · Build · Launch ·
+  </p>
+</div>
+
+      <section class="site-section site-work" id="site-work">
+  <div class="container">
+    <p class="site-eyebrow reveal js-reveal" data-i18n="navWork">Work</p>
+    <h2 class="site-title reveal js-reveal" data-i18n="siteWorkTitle">Selected projects</h2>
+    <ul class="site-work-list">
+      <!-- Замість візерунка в .site-project-visual можна вставити скріншот роботи -->
+      <li class="site-project reveal js-reveal" data-parallax="0" data-parallax-from="1280">
+        <div class="site-project-visual site-project-visual-1" aria-hidden="true" data-parallax-progress></div>
+        <p class="site-project-type" data-i18n="work1Type">AI agent</p>
+        <h3 class="site-project-title" data-i18n="work1Title">Project name 1</h3>
+        <p class="site-project-text" data-i18n="work1Text">
+          Placeholder project. Replace this line with what you built and for whom.
+        </p>
+      </li>
+      <li class="site-project reveal js-reveal" data-parallax="0.07" data-parallax-from="1280">
+        <div class="site-project-visual site-project-visual-2" aria-hidden="true" data-parallax-progress></div>
+        <p class="site-project-type" data-i18n="work2Type">Automation</p>
+        <h3 class="site-project-title" data-i18n="work2Title">Project name 2</h3>
+        <p class="site-project-text" data-i18n="work2Text">
+          Placeholder project. Replace this line with the problem it solved.
+        </p>
+      </li>
+      <li class="site-project reveal js-reveal" data-parallax="0.14" data-parallax-from="1280">
+        <div class="site-project-visual site-project-visual-3" aria-hidden="true" data-parallax-progress></div>
+        <p class="site-project-type" data-i18n="work3Type">Web product</p>
+        <h3 class="site-project-title" data-i18n="work3Title">Project name 3</h3>
+        <p class="site-project-text" data-i18n="work3Text">
+          Placeholder project. Replace this line with the result it brought.
+        </p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+      <section class="site-section site-about" id="site-about">
+  <div class="container site-about-inner">
+    <picture class="site-about-photo reveal js-reveal" data-parallax-progress>
+      <source srcset="/Neuro-Steck/assets/about-portrait-712c8266.webp " type="image/webp" />
+      <img
+        class="site-about-img js-fade-image"
+        src="/Neuro-Steck/assets/about-portrait-fe12ca13.jpg"
+        alt="Portrait of the Neuro-Steck founder by a tall window"
+        data-i18n-label="aboutPhoto"
+        loading="lazy"
+        decoding="async"
+        width="538"
+        height="813"
+      />
+    </picture>
+    <div class="site-about-content" data-parallax="-0.08" data-parallax-from="768">
+      <p class="site-eyebrow reveal js-reveal" data-i18n="navAbout">About</p>
+      <h2 class="site-title reveal js-reveal" data-i18n="aboutTitle">The person behind the light</h2>
+      <p class="site-about-text reveal js-reveal" data-i18n="aboutText">
+        Tell visitors who you are and why you started Neuro-Steck.
+      </p>
+    </div>
+  </div>
+</section>
+
+      <section class="site-section site-contact" id="site-contact">
+  <span class="site-contact-glow" aria-hidden="true" data-parallax="0.3"></span>
+  <div class="container site-contact-inner">
+    <p class="site-eyebrow reveal js-reveal" data-i18n="navContact">Contact</p>
+    <h2 class="site-contact-title reveal js-reveal" data-i18n="contactTitle">Let's switch <em>yours on.</em></h2>
+    <p class="site-contact-text reveal js-reveal" data-i18n="contactText">
+      Tell us about your idea and we will answer with a plan.
+    </p>
+    <!-- TODO: замініть адресу на справжню пошту -->
+    <a class="btn btn-primary reveal js-reveal" href="mailto:hello@example.com" data-i18n="contactButton">Write to us</a>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container site-footer-inner">
+    <span class="wordmark site-footer-logo" aria-hidden="true"
+      >Neuro-<svg class="wordmark-bolt"><use href="/Neuro-Steck/assets/icons-1ee69144.svg#icon-bolt"></use></svg>teck</span
+    >
+    <p>&copy; <span class="js-current-year"></span> Neuro-Steck. <span data-i18n="rights">All rights reserved.</span></p>
+  </div>
+</footer>
+
+    </div>
+
+    
+  </body>
+</html>

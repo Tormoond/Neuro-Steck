@@ -223,7 +223,8 @@
 
 .loader-brand > span {
   align-items: center;
-  font: 800 150px/1 var(--font-sans);
+  /* назва вписана всередину пунктирного кола (r 410) разом із засічками */
+  font: 800 100px/1 var(--font-sans);
   letter-spacing: -0.03em;
 }
 
@@ -321,7 +322,7 @@
 }
 
 .loader.is-portrait .loader-brand > span {
-  font-size: 124px;
+  font-size: 88px;
 }
 
 .loader.is-portrait .loader-eyebrow {

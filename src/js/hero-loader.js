@@ -215,7 +215,7 @@ const createScope = () => {
     const isBrandLit = isLit && since >= FILL;
     const secondFlash = isBrandLit ? 1 - clamp01((since - FILL) / 0.3) : 0;
     refs.brand.style.opacity = clamp01(brandIn * 4);
-    refs.brand.style.transform = `scale(${mix(1.35, 1, snappy(brandIn))})`;
+    refs.brand.style.transform = `scale(${mix(1.1, 1, snappy(brandIn))})`;
     refs.brandOutline.style.opacity = isBrandLit ? 0 : 1;
     refs.brandSolid.style.opacity = isBrandLit ? 1 : 0;
     refs.brandGlow.style.opacity = isBrandLit ? Math.max(secondFlash, 0.1) : 0;

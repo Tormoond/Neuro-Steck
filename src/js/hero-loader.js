@@ -2,12 +2,15 @@
 // (шейдери, текстури, усі вигляди подорожі), тому після нього нічого не смикається.
 // Відсоток — справжній: кожен етап сцени повідомляє про себе подією на document, а між
 // подіями число потроху повзе далі, тому не завмирає й не стрибає.
+// Увесь рух 0→100% веде відеокарта (анімації на «шкалі прогресу»), а скрипт лише змінює
+// швидкість. Тому, поки він зайнятий збиранням сцени, лічильник і кільце рухаються далі.
 // Кільце сходиться разом із відсотком; на 100% приціл фіксується, число змінюється назвою,
 // і екран розчиняється в лампу. Дотик, клік або клавіша після 100% одразу відкривають сайт.
 const MAX_SPEED = 46; // %/с: приціл не сходиться швидше, ніж це можна роздивитися
-const STIFFNESS = 4; // як жваво число наздоганяє прогрес: менше — плавніше
-const CREEP = 16; // на скільки % число може забігти вперед, поки етап ще триває
-const CREEP_TIME = 3; // як швидко воно туди повзе, с
+const STIFFNESS = 3; // як жваво число наздоганяє прогрес: менше — плавніше
+const CRAWL = 0.07; // без новин проходимо таку частку решти шляху за секунду
+const RATE_STEP = 100; // як часто міняємо швидкість анімацій, мс
+const SCALE = 100; // шкала прогресу: 1% = 100 мс анімації
 const SPIN = 40; // швидкість кільця на 0%, градусів за секунду
 const MAX_LOAD_MS = 15000; // щось зависло — не тримаємо людину довше
 const HOLD = 0.7; // скільки біле «100%» тримається, перш ніж стати назвою, с
@@ -123,6 +126,21 @@ const trackProgress = () => {
   return progress;
 };
 
+// Барабан цифр: рядок 0…9 зсувається, а не переписується — відеокарті не треба чекати скрипт
+const buildDigits = numberRef => {
+  numberRef.textContent = '';
+  return [' 123456789', '0123456789'].map(digits => {
+    const cellRef = document.createElement('span');
+    const stripRef = document.createElement('span');
+    cellRef.className = 'loader-digit';
+    stripRef.className = 'loader-digit-strip';
+    stripRef.textContent = [...digits].join('\n');
+    cellRef.append(stripRef);
+    numberRef.append(cellRef);
+    return stripRef;
+  });
+};
+
 const createScope = () => {
   const get = name => loaderRef.querySelector(`.js-loader-${name}`);
   const refs = {
@@ -163,12 +181,70 @@ const createScope = () => {
   const ringSpin = spin(refs.ringMain, 360, (360 / SPIN) * 1000);
   spin(refs.ringTicks, -360, 150000); // внутрішні риски «дихають» завжди
 
+  // Анімації на шкалі прогресу: їхній «час» — це відсоток, а швидкість — темп завантаження
+  const tracks = [];
+  const addTrack = (ref, keyframes) => {
+    const animation = ref.animate(keyframes, { duration: 100 * SCALE, fill: 'both' });
+    animation.playbackRate = 0.4;
+    tracks.push(animation);
+    return animation;
+  };
+  // крива getStyle(p), розкладена на ключові кадри
+  const addCurve = (ref, getStyle, count = 50) =>
+    addTrack(ref, Array.from({ length: count + 1 }, (_, i) => getStyle(i / count)));
+
+  // приціл сходиться разом із прогресом і заспокоюється біля 100%
+  addCurve(refs.ring, p => {
+    const wobble = (1 - p) ** 2;
+    const x = (Math.sin(p * 13) * 16 + Math.sin(p * 29) * 4) * wobble;
+    const y = (Math.sin(p * 11) * 12 + Math.sin(p * 25) * 3) * wobble;
+    return { transform: `translate(${x}px, ${y}px) scale(${mix(2.8, 1, 1 - (1 - p) ** 2)})` };
+  });
+  const slide = p => LINE * (1 - easeOut(ramp(p, 0.35, 0.3)));
+  addCurve(refs.lineLeft, p => ({ transform: `translateX(${-slide(p)}px)` }));
+  addCurve(refs.lineRight, p => ({ transform: `translateX(${slide(p)}px)` }));
+  readoutRefs.forEach(ref =>
+    addCurve(ref, p => ({ opacity: ramp(p, 0.55, 0.1), transform: `translateY(${8 * (1 - ramp(p, 0.55, 0.1))}px)` }))
+  );
+  addTrack(refs.scene, [{ transform: 'scale(1)' }, { transform: 'scale(1.015)' }]);
+  const heat = p => ramp(p, 0.88, 0.11);
+  const untilLock = [
+    addCurve(refs.countOutline, p => ({ opacity: 1 - heat(p) })),
+    addCurve(refs.countHot, p => ({ opacity: heat(p) })),
+    addCurve(refs.light, p => ({ opacity: 0.08 + 0.1 * heat(p) })),
+  ];
+  numberRefs.forEach(ref => {
+    const [tensRef, onesRef] = buildDigits(ref);
+    // цифра стоїть увесь свій відсоток і змінюється одразу
+    const roll = (stripRef, count, getDigit) =>
+      addTrack(
+        stripRef,
+        Array.from({ length: count + 1 }, (_, i) => ({
+          offset: i / count,
+          transform: `translateY(${-getDigit(Math.min(i, count - 1)) * 10}%)`,
+          easing: 'step-end',
+        }))
+      );
+    roll(tensRef, 10, i => i);
+    roll(onesRef, 100, i => i % 10);
+  });
+
+  // поява: кільце проступає, лічильник влітає
+  refs.ring.animate([{ opacity: 0 }, { opacity: 1 }], 350);
+  refs.ring.style.opacity = 1;
+  refs.count.animate(
+    Array.from({ length: 21 }, (_, i) => ({
+      opacity: clamp01(i / 10),
+      transform: `scale(${mix(3.2, 1, snappy(i / 20))})`,
+    })),
+    400
+  );
+
   // Стан, що накопичується з кадру в кадр
   let shown = 0;
-  let goal = 0; // куди рухається число: справжній прогрес плюс повільне повзання
   let speed = 0;
+  let ratedAt = -Infinity;
   let lastAssets = '';
-  let isHot = false;
   let lastNumber = -1;
   let lockedAt = null;
 
@@ -177,34 +253,27 @@ const createScope = () => {
     // --- прогрес: справжній, а швидкість змінюється м'яко, як у пружини ---
     if (lockedAt === null) {
       const isDone = percent >= 100;
-      goal = Math.max(goal, percent);
-      const ahead = Math.min(98, percent + CREEP);
-      if (ahead > goal) goal += (ahead - goal) * (1 - Math.exp(-dt / CREEP_TIME));
-      // наприкінці цілимось трохи далі за 100, щоб не гальмувати на останніх відсотках
-      const aim = isDone ? 108 : goal;
-      // дрібними кроками: після довгого кадру пружина не розгойдується
-      const steps = Math.ceil(dt / 0.017);
-      const step = dt / steps;
+      shown = Math.min(100, tracks[0].currentTime / SCALE);
+      // наприкінці цілимось далі за 100, щоб не гальмувати на останніх відсотках
+      const aim = isDone ? 112 : percent;
+      const steps = Math.max(1, Math.ceil(dt / 0.017)); // дрібними кроками: без розгойдування
       for (let i = 0; i < steps; i += 1) {
-        speed += (STIFFNESS ** 2 * (aim - shown) - 2 * STIFFNESS * speed) * step;
-        speed = Math.min(MAX_SPEED, Math.max(0, speed));
-        shown += speed * step;
+        speed += ((STIFFNESS ** 2 * (aim - shown) - 2 * STIFFNESS * speed) * dt) / steps;
+        speed = Math.min(MAX_SPEED, Math.max((98 - shown) * CRAWL, 0, speed));
       }
-      shown = Math.min(shown, isDone ? 100 : 99);
+      // скрипт може надовго зайнятися: лишаємо запас, щоб не дійти до 100% завчасно
+      if (!isDone) speed = Math.min(speed, Math.max(0, 98.5 - shown) / 0.7);
+      const now = performance.now();
+      if (now - ratedAt > RATE_STEP) {
+        ratedAt = now;
+        tracks.forEach(track => track.updatePlaybackRate((speed * SCALE) / 1000));
+        ringSpin.updatePlaybackRate(mix(1, 0.15, shown / 100)); // що ближче до 100%, то спокійніше
+      }
     }
-    const p = shown / 100;
-
-    const heat = ramp(p, 0.88, 0.11);
     const number = Math.floor(shown);
-    if (number !== lastNumber || isHot !== heat > 0) {
+    if (number !== lastNumber) {
       lastNumber = number;
-      isHot = heat > 0;
-      // розжарений шар із сяйвом дорогий: не чіпаємо його, поки він невидимий
-      numberRefs.forEach(ref => {
-        if (isHot || !refs.countHot.contains(ref)) ref.textContent = number;
-      });
       loaderRef.setAttribute('aria-valuenow', number);
-      ringSpin.updatePlaybackRate(mix(1, 0.15, p)); // що ближче до 100%, то спокійніше
     }
     const assets = `${doneCount}/${totalCount}`;
     if (assets !== lastAssets) {
@@ -212,29 +281,11 @@ const createScope = () => {
       refs.assets.textContent = assets;
     }
 
-    // --- приціл сходиться разом із прогресом, поки не завантажилось — тремтить ---
-    refs.ring.style.opacity = clamp01(t / 0.35);
-    const converge = 1 - (1 - p) ** 2;
-    const wobble = (1 - p) ** 2;
-    const x = (Math.sin(t * 2.3) * 16 + Math.sin(t * 5.1) * 4) * wobble;
-    const y = (Math.cos(t * 1.9) * 12 + Math.cos(t * 4.3) * 3) * wobble;
-    refs.ring.style.transform = `translate(${x}px, ${y}px) scale(${mix(2.8, 1, converge)})`;
-
-    const slide = easeOut(ramp(p, 0.35, 0.3));
-    refs.lineLeft.style.transform = `translateX(${-LINE * (1 - slide)}px)`;
-    refs.lineRight.style.transform = `translateX(${LINE * (1 - slide)}px)`;
-    const readout = ramp(p, 0.55, 0.1);
-    readoutRefs.forEach(ref => {
-      ref.style.opacity = readout;
-      ref.style.transform = `translateY(${8 * (1 - readout)}px)`;
-    });
-
-    refs.scene.style.transform = `scale(${1 + 0.015 * p})`;
-
     // --- 100%: приціл фіксується ---
     if (shown >= 100 && lockedAt === null) {
       lockedAt = t;
       ringSpin.pause();
+      untilLock.forEach(track => track.cancel()); // далі цими шарами керує код нижче
       document.dispatchEvent(new Event('loaderfull')); // сцена під екраном може оживати
       litRefs.forEach(ref => ref.setAttribute('stroke', AMBER));
       refs.target.classList.add('is-lit');
@@ -246,13 +297,12 @@ const createScope = () => {
     // лічильник: контур → розжарений → біле «100%» → стискається й зникає
     const firstFlash = isLit ? 1 - clamp01(since / 0.27) : 0;
     const countOut = isLit ? easeIn(clamp01((since - HOLD) / 0.22)) : 0;
-    const intro = snappy(clamp01(t / 0.37));
-    refs.countOutline.style.opacity = isLit ? 0 : 1 - heat;
-    refs.countHot.style.opacity = isLit ? 0 : heat;
+    refs.countOutline.style.opacity = isLit ? 0 : 1;
+    refs.countHot.style.opacity = 0;
     refs.countSolid.style.opacity = isLit ? 1 : 0;
     refs.countGlow.style.opacity = isLit ? Math.max(firstFlash, 0.12) : 0;
-    refs.count.style.opacity = clamp01(t / 0.2) * (1 - countOut);
-    refs.count.style.transform = `scale(${mix(3.2, 1, intro) * mix(1, 0.82, countOut)})`;
+    refs.count.style.opacity = 1 - countOut;
+    refs.count.style.transform = `scale(${mix(1, 0.82, countOut)})`;
 
     // назва: контур влітає, потім така сама різка заливка
     const brandIn = isLit ? clamp01((since - HOLD - 0.1) / 0.35) : 0;
@@ -272,7 +322,7 @@ const createScope = () => {
     secondShockRef.style.opacity = isBrandLit ? 0.7 * (1 - secondShock) : 0;
     secondShockRef.style.transform = `scale(${1 + 0.55 * secondShock})`;
 
-    refs.light.style.opacity = 0.08 + 0.1 * heat + 0.35 * Math.max(firstFlash, secondFlash) + (isBrandLit ? 0.06 : 0);
+    refs.light.style.opacity = 0.18 + 0.35 * Math.max(firstFlash, secondFlash) + (isBrandLit ? 0.06 : 0);
 
     // напрям і підпис піднімаються, коли назва загорілась
     const eyebrow = isBrandLit ? easeOut(clamp01((since - FILL - 0.08) / 0.4)) : 0;

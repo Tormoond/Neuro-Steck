@@ -132,6 +132,15 @@
   fill: var(--loader-warm);
 }
 
+/* до старту скрипту лінії сховані за краєм коробки */
+.loader-line--left svg {
+  transform: translateX(-530px);
+}
+
+.loader-line--right svg {
+  transform: translateX(530px);
+}
+
 .loader-line-cap {
   stroke: var(--loader-warm);
   stroke-width: 1.5;
@@ -220,6 +229,26 @@
   display: inline-block;
   width: 3ch;
   text-align: right;
+}
+
+/* барабани десятків і одиниць: рядок цифр зсувається у віконці (js/hero-loader.js) */
+.loader-count-number:has(.loader-digit) {
+  display: flex;
+  justify-content: flex-end;
+  height: 1em;
+}
+
+.loader-digit {
+  height: 1.4em;
+  margin-top: -0.2em;
+  line-height: 1.4;
+  clip-path: inset(0 -0.2em);
+}
+
+.loader-digit-strip {
+  display: block;
+  white-space: pre;
+  will-change: transform;
 }
 
 .loader-count small {

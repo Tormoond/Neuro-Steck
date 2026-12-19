@@ -28,6 +28,7 @@
 
 /* 5. Класичний сайт після подорожі */
 @import url('./site-hero.css');
+@import url('./site-leads.css');
 @import url('./site-services.css');
 @import url('./site-band.css');
 @import url('./site-work.css');

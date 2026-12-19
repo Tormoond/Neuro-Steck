@@ -581,6 +581,10 @@
     transition-delay: 180ms;
   }
 
+  .nav-submenu.is-active li:nth-child(4) {
+    transition-delay: 230ms;
+  }
+
   .nav-sublink {
     display: block;
     padding: 8px 0;

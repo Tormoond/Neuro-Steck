@@ -8,7 +8,7 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 // Один таймлайн на всю сторінку. Час таймлайна = прокрутка у vh,
 // тому кожне число нижче читається як «на якому vh скролу це стається».
 const journeyRef = document.querySelector('.js-journey');
-const hintRef = document.querySelector('.js-home-hint');
+const hintRefs = document.querySelectorAll('.js-home-hint'); // підказка й кнопка першого екрана
 
 if (journeyRef && !document.documentElement.classList.contains('is-static')) {
   const timeline = gsap.timeline({
@@ -45,8 +45,8 @@ if (journeyRef && !document.documentElement.classList.contains('is-static')) {
     sectionStart += STAGES[name];
   });
 
-  if (hintRef) {
-    gsap.to(hintRef, {
+  if (hintRefs.length) {
+    gsap.to(hintRefs, {
       autoAlpha: 0,
       scrollTrigger: { start: 10, end: () => window.innerHeight * 0.3, scrub: true },
     });

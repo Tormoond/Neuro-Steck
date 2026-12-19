@@ -10,8 +10,9 @@
 /* рамка фото; саме фото трохи більше й пливе в ній під час прокрутки */
 .site-about-photo {
   display: block;
-  width: fit-content;
-  max-width: 100%;
+  /* ширина відома до завантаження: сторінка не підростає, і посилання на «Контакт» не промахуються.
+     На телефоні фото не вище за 62% екрана */
+  width: min(100%, 538px, 62vh * 538 / 813);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -19,9 +20,7 @@
 }
 
 .site-about-img {
-  width: auto;
-  max-width: 100%;
-  max-height: 62vh; /* на телефоні фото не вище за екран */
+  width: 100%;
   transform: scale(1.12) translateY(calc(var(--progress, 0) * 5%));
   transition: opacity 900ms ease;
 }
@@ -45,8 +44,8 @@
     gap: 48px;
   }
 
-  .site-about-img {
-    max-height: none;
+  .site-about-photo {
+    width: min(100%, 538px);
   }
 }
 

@@ -1,0 +1,309 @@
+/* Калькулятор старих лідів: поле ламп (canvas), повзунки й підсумок */
+.site-leads {
+  overflow: clip;
+  border-top: 1px solid var(--line);
+}
+
+.site-leads .site-title {
+  max-width: 10em;
+  margin-top: 0;
+}
+
+.site-leads-text {
+  max-width: 32em;
+  margin-top: 20px;
+  color: var(--text);
+  font-size: 18px;
+  text-wrap: pretty;
+}
+
+/* телефон: лампи й сума над повзунками, щоб палець їх не закривав */
+.site-leads-tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  grid-template-areas: 'field' 'result' 'controls' 'action';
+  margin-top: 40px;
+}
+
+.site-leads-controls {
+  display: grid;
+  grid-area: controls;
+  gap: 14px;
+  align-content: center;
+}
+
+.site-leads-field {
+  position: relative;
+  grid-area: field;
+  min-width: 0;
+  margin: 0 -16px;
+}
+
+.site-leads-canvas {
+  display: block;
+  width: 100%;
+  height: 300px;
+  margin: -28px 0 -20px;
+  /* сяйво м'яко гасне біля країв поля */
+  mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
+.site-leads-legend {
+  padding: 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.leads-control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 16px;
+}
+
+.leads-label {
+  color: var(--text);
+  font-size: 16px;
+}
+
+.leads-value {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* повзунок: розжарена нитка до золотої кульки */
+.leads-range {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.leads-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--accent) calc(14px + (100% - 28px) * var(--fill, 0.5)),
+    rgb(var(--accent-rgb) / 0.22) 0
+  );
+}
+
+.leads-range::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background-color: rgb(var(--accent-rgb) / 0.22);
+}
+
+.leads-range::-moz-range-progress {
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--accent);
+}
+
+.leads-range::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  margin-top: -12.5px;
+  border: 6px solid var(--background);
+  border-radius: 50%;
+  background-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+  appearance: none;
+  transition: background-color 200ms ease;
+}
+
+.leads-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 6px solid var(--background);
+  border-radius: 50%;
+  background-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.leads-range:hover::-webkit-slider-thumb,
+.leads-range:active::-webkit-slider-thumb {
+  background-color: var(--white);
+}
+
+.leads-range:focus-visible {
+  border-radius: 8px;
+  outline-offset: 0;
+}
+
+.site-leads-result {
+  display: flex;
+  flex-direction: column;
+  grid-area: result;
+  container-type: inline-size;
+  font-family: var(--font-serif);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.site-leads-customers {
+  color: var(--text);
+  font-size: 26px;
+}
+
+.site-leads-sum {
+  color: var(--accent);
+  font-size: min(var(--sum-size, 60px), 100cqi / (var(--length, 7) * 0.52));
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.site-leads-action {
+  grid-area: action;
+}
+
+.site-leads-action .btn {
+  width: 100%;
+}
+
+.site-leads-note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.site-leads-how {
+  max-width: 34em;
+  margin-top: 48px;
+  color: var(--text);
+  font-size: 18px;
+  text-wrap: pretty;
+}
+
+@media (min-width: 768px) {
+  .site-leads-tool {
+    grid-template-areas: 'field field' 'result action' 'controls controls';
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 32px;
+    margin-top: 48px;
+  }
+
+  .site-leads-field {
+    margin: 0 -32px;
+  }
+
+  .site-leads-legend {
+    padding: 0 32px;
+  }
+
+  .site-leads-canvas {
+    height: 390px;
+  }
+
+  .site-leads-sum {
+    --sum-size: 80px;
+  }
+
+  .site-leads-action {
+    align-self: end;
+  }
+}
+
+/* десктоп: повзунки ліворуч, лампи йдуть за правий край екрана */
+@media (min-width: 1280px) {
+  .site-leads {
+    padding-top: 116px;
+  }
+
+  .site-leads-head {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    align-items: end;
+    gap: 64px;
+  }
+
+  .site-leads-text {
+    margin: 0 0 8px;
+  }
+
+  .site-leads-tool {
+    grid-template-areas: 'controls field' 'result action';
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 28px 72px;
+    margin-top: 52px;
+  }
+
+  .site-leads-field {
+    margin: 0 calc((1200px - 100vw) / 2 + 72px) 0 0; /* праворуч — місце для точок подорожі (progress.css) */
+    mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 72px), transparent);
+  }
+
+  .site-leads-canvas {
+    height: 420px;
+    margin-bottom: -28px;
+  }
+
+  .site-leads-legend {
+    padding: 8px 0 0 40px;
+  }
+
+  .site-leads-sum {
+    --sum-size: 96px;
+  }
+
+  .site-leads-action {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding-bottom: 14px;
+  }
+
+  .site-leads-action .btn {
+    flex-shrink: 0;
+    width: auto;
+  }
+
+  .site-leads-note {
+    margin-top: 0;
+  }
+
+  .site-leads-how {
+    margin-top: 72px;
+  }
+}
+
+/* вхід з першого екрана подорожі: нижче назви, над підказкою про прокрутку */
+.home-shortcut {
+  position: absolute;
+  right: 0;
+  bottom: 88px;
+  left: 0;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0 auto;
+}
+
+.home-shortcut .btn {
+  min-height: 52px;
+  padding: 0 26px;
+}
+
+@media (max-height: 500px) {
+  .home-shortcut {
+    bottom: 58px;
+  }
+
+  .home-shortcut .btn {
+    min-height: 44px;
+  }
+}
+
+.site-contact-estimate {
+  max-width: 34em;
+  margin: -12px 0 32px;
+  color: var(--accent);
+  font-size: 17px;
+  text-wrap: balance;
+}

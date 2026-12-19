@@ -1,0 +1,50 @@
+<!-- «Згаслі» ліди: кожна лампа — група старих контактів, повзунки запалюють їх (js/leads-field.js, js/leads-estimate.js) -->
+<section class="site-section site-leads js-leads" id="site-leads">
+  <div class="container">
+    <div class="site-leads-head">
+      <h2 class="site-title reveal js-reveal" data-i18n="leadsTitle">Your old leads are only <em>switched off.</em></h2>
+      <p class="site-leads-text reveal js-reveal" data-i18n="leadsText">
+        Your database is full of people who asked once and never bought. Set your own numbers and see how many could light up again.
+      </p>
+    </div>
+
+    <div class="site-leads-tool">
+      <div class="site-leads-controls">
+        <div class="leads-control">
+          <label class="leads-label" for="leads-count" data-i18n="leadsCountLabel">Old leads in your database</label>
+          <span class="leads-value js-leads-count-value" aria-hidden="true">2,000</span>
+          <input class="leads-range js-leads-count" id="leads-count" type="range" min="0" max="15" step="1" value="7" />
+        </div>
+        <div class="leads-control">
+          <label class="leads-label" for="leads-rate" data-i18n="leadsRateLabel">How many come back and buy</label>
+          <span class="leads-value js-leads-rate-value" aria-hidden="true">3%</span>
+          <input class="leads-range js-leads-rate" id="leads-rate" type="range" min="0" max="10" step="1" value="4" />
+        </div>
+        <div class="leads-control">
+          <label class="leads-label" for="leads-order" data-i18n="leadsOrderLabel">Average order</label>
+          <span class="leads-value js-leads-order-value" aria-hidden="true">€500</span>
+          <input class="leads-range js-leads-order" id="leads-order" type="range" min="0" max="13" step="1" value="6" />
+        </div>
+      </div>
+
+      <div class="site-leads-field" aria-hidden="true">
+        <canvas class="site-leads-canvas js-leads-canvas"></canvas>
+        <p class="site-leads-legend js-leads-legend"></p>
+      </div>
+
+      <p class="site-leads-result" role="status">
+        <span class="site-leads-customers js-leads-customers">60 customers back</span>
+        <span class="site-leads-sum js-leads-sum">€30,000</span>
+      </p>
+
+      <div class="site-leads-action">
+        <a class="btn btn-primary js-nav-link js-leads-send" href="#site-contact" data-i18n="leadsButton">Wake my old leads</a>
+        <p class="site-leads-note" data-i18n="leadsNote">An estimate from your own numbers, not a promise.</p>
+      </div>
+    </div>
+
+    <p class="site-leads-how reveal js-reveal" data-i18n="leadsHow">
+      We put the database in order, write to the people who went quiet, and work with your team at every stage.
+    </p>
+  </div>
+</section>

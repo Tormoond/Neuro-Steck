@@ -8,6 +8,19 @@ export const LANGUAGES = {
 export const DEFAULT_LANGUAGE = 'en';
 
 export const translations = {
+  // лише тексти, які складає js/leads-estimate.js; решта англійських — у HTML
+  en: {
+    leadsCustomers: {
+      one: '{n} customer back',
+      other: '{n} customers back',
+    },
+    leadsLegend: '1 bulb = about {n} old leads',
+    leadsLegendOne: '1 bulb = 1 old lead',
+    leadsMailNote: 'Your numbers are already in the email: {count} old leads, {rate} come back, average order {order}.',
+    leadsMailSubject: 'Wake my old leads',
+    leadsMailBody: 'Hi Neuro-Steck,\n\nI want to bring my old leads back.\n\nOld leads in the database: {count}\nCome back and buy (my estimate): {rate}\nAverage order: {order}\nEstimate: {customers}, {sum}\n\nMy business: \nWhere the contacts are stored now: \n',
+  },
+
   uk: {
     pageTitle: 'Neuro-Steck — Майбутнє вже тут',
     tagline: 'Майбутнє вже тут.',
@@ -35,7 +48,6 @@ export const translations = {
     intro: 'Інтро',
 
     siteEyebrow: 'AI-студія',
-    siteCtaWork: 'Дивитися проєкти',
     siteWorkTitle: 'Вибрані проєкти',
 
     visionTitle: 'Нейронні ідеї. <em>Увімкнено.</em>',
@@ -65,6 +77,28 @@ export const translations = {
     aboutTitle: 'Людина за цим світлом',
     aboutText: 'Розкажіть відвідувачам, хто ви і чому заснували Neuro-Steck.',
     aboutPhoto: 'Портрет засновника Neuro-Steck біля високого вікна',
+
+    leadsEntry: 'Скільки коштують ваші старі ліди?',
+    navLeads: 'Реактивація лідів',
+    leadsTitle: 'Ваші старі ліди просто <em>вимкнені.</em>',
+    leadsText: 'У вашій базі повно людей, які колись звернулися, але не купили. Поставте свої числа й подивіться, скільки з них може увімкнутися знову.',
+    leadsCountLabel: 'Старих лідів у базі',
+    leadsRateLabel: 'Скільки повернеться й купить',
+    leadsOrderLabel: 'Середній чек',
+    leadsButton: 'Розбудити старі ліди',
+    leadsNote: 'Це оцінка за вашими числами, а не обіцянка.',
+    leadsHow: 'Наводимо лад у базі, пишемо тим, хто замовк, і працюємо разом із вашою командою на кожному етапі.',
+    leadsCustomers: {
+      one: '{n} клієнт повернеться',
+      few: '{n} клієнти повернуться',
+      many: '{n} клієнтів повернуться',
+      other: '{n} клієнта повернеться',
+    },
+    leadsLegend: '1 лампа = приблизно {n} старих лідів',
+    leadsLegendOne: '1 лампа = 1 старий лід',
+    leadsMailNote: 'Ваші числа вже в листі: старих лідів {count}, повернеться {rate}, середній чек {order}.',
+    leadsMailSubject: 'Розбудити старі ліди',
+    leadsMailBody: 'Вітаю, Neuro-Steck!\n\nХочу повернути старих лідів.\n\nСтарих лідів у базі: {count}\nПовернеться й купить (моя оцінка): {rate}\nСередній чек: {order}\nОцінка: {customers}, {sum}\n\nМій бізнес: \nДе зараз зберігаються контакти: \n',
 
     contactTitle: 'Увімкнімо <em>ваш проєкт.</em>',
     contactText: 'Розкажіть про свою ідею, і ми відповімо планом.',
@@ -99,7 +133,6 @@ export const translations = {
     intro: 'Intro',
 
     siteEyebrow: 'AI studio',
-    siteCtaWork: 'Zobrazit projekty',
     siteWorkTitle: 'Vybrané projekty',
 
     visionTitle: 'Neuronové nápady. <em>Zapnuto.</em>',
@@ -129,6 +162,27 @@ export const translations = {
     aboutTitle: 'Člověk za tím světlem',
     aboutText: 'Řekněte návštěvníkům, kdo jste a proč jste založili Neuro-Steck.',
     aboutPhoto: 'Portrét zakladatele Neuro-Steck u vysokého okna',
+
+    leadsEntry: 'Jakou cenu mají vaše staré leady?',
+    navLeads: 'Reaktivace leadů',
+    leadsTitle: 'Vaše staré leady jsou jen <em>zhasnuté.</em>',
+    leadsText: 'Ve vaší databázi je plno lidí, kteří se kdysi ozvali, ale nenakoupili. Zadejte svá čísla a podívejte se, kolik z nich se může znovu rozsvítit.',
+    leadsCountLabel: 'Starých leadů v databázi',
+    leadsRateLabel: 'Kolik se jich vrátí a nakoupí',
+    leadsOrderLabel: 'Průměrná objednávka',
+    leadsButton: 'Probudit staré leady',
+    leadsNote: 'Odhad podle vašich čísel, ne slib.',
+    leadsHow: 'Uklidíme databázi, napíšeme těm, kdo se odmlčeli, a v každé fázi pracujeme společně s vaším týmem.',
+    leadsCustomers: {
+      one: '{n} zákazník zpět',
+      few: '{n} zákazníci zpět',
+      other: '{n} zákazníků zpět',
+    },
+    leadsLegend: '1 žárovka = asi {n} starých leadů',
+    leadsLegendOne: '1 žárovka = 1 starý lead',
+    leadsMailNote: 'Vaše čísla už jsou v e-mailu: starých leadů {count}, vrátí se {rate}, průměrná objednávka {order}.',
+    leadsMailSubject: 'Probudit staré leady',
+    leadsMailBody: 'Dobrý den, Neuro-Steck,\n\nchci získat zpět staré leady.\n\nStarých leadů v databázi: {count}\nVrátí se a nakoupí (můj odhad): {rate}\nPrůměrná objednávka: {order}\nOdhad: {customers}, {sum}\n\nMoje firma: \nKde jsou kontakty uložené teď: \n',
 
     contactTitle: 'Rozsviťme <em>váš projekt.</em>',
     contactText: 'Popište nám svůj nápad a my odpovíme plánem.',

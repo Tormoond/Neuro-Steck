@@ -25,6 +25,8 @@ const ensureGlyphs = async text => {
   }
 };
 
+const BOLT_GLOW = 1.5; // стале світіння блискавки в назві (як у літер без розжарення × 3)
+
 // Контур блискавки (той самий, що icon-bolt), висота 20
 const BOLT_POINTS = [
   [9.4, 20],
@@ -165,7 +167,8 @@ export const createTitle = async () => {
       mesh.material.forEach(material => {
         material.opacity = opacity;
       });
-      mesh.material[0].emissiveIntensity = emissive * glow;
+      // блискавка світиться рівно, як у спокої: розжарення лампи під час прокрутки її не підпалює
+      mesh.material[0].emissiveIntensity = glow > 1 ? BOLT_GLOW : emissive;
     });
   };
 

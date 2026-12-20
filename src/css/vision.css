@@ -23,6 +23,11 @@
   text-wrap: balance;
 }
 
+/* фокус після RUN: рамка навколо заголовка не потрібна */
+.vision-title:focus {
+  outline: none;
+}
+
 .vision-title em {
   display: block;
   color: var(--hover-color);
@@ -33,6 +38,7 @@
   margin: 16px auto 0;
   color: var(--text);
   font-size: 17px;
+  text-wrap: pretty;
 }
 
 @media (min-width: 768px) {
@@ -41,7 +47,7 @@
   }
 
   .vision-text {
-    max-width: none;
+    max-width: 38em;
     margin-top: 28px;
     font-size: 20px;
   }

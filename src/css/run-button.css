@@ -1,0 +1,110 @@
+/* RUN: команда, з якої все почалося. Єдина дія першого екрана, внизу по центру */
+.run {
+  position: absolute;
+  right: 0;
+  bottom: 56px;
+  left: 0;
+  z-index: 1;
+  width: max-content;
+  margin: 0 auto;
+}
+
+.run-button {
+  position: relative;
+  display: block;
+  min-width: 128px;
+  height: 56px;
+  padding: 0 28px;
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+  background-color: rgb(10 8 6 / 0.55);
+  color: var(--hover-color);
+  font: 500 21px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    opacity 900ms ease;
+}
+
+/* проступає через 1 с після того, як збереться підпис (js/run-button.js) */
+.run-button:not(.is-shown) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.run-button:hover,
+.run-button.is-running {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* рамка ледь помітно «дихає» */
+.run-button::before,
+.run-button::after {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border: 1.5px solid var(--accent);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.run-button::before {
+  animation: run-pulse 2.4s var(--ease-out) infinite;
+}
+
+.run-button::after {
+  opacity: 0;
+}
+
+.run-button.is-running::before {
+  animation: none;
+  opacity: 0;
+}
+
+.run-button.is-running::after {
+  animation: run-flash 900ms var(--ease-out);
+}
+
+@keyframes run-pulse {
+  0% {
+    opacity: 0.75;
+    transform: none;
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.16, 1.34);
+  }
+}
+
+@keyframes run-flash {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(3, 4.4);
+  }
+}
+
+@media (max-aspect-ratio: 11/10) {
+  .run {
+    bottom: 40px;
+  }
+}
+
+@media (max-height: 700px) {
+  .run {
+    bottom: 24px;
+  }
+
+  .run-button {
+    height: 48px;
+  }
+}

@@ -3,13 +3,12 @@ import gsap from 'gsap';
 // Телефон і планшет: свайп пальцем запускає промотку, а далі сайт сам плавно
 // доїжджає до наступного (або попереднього) розділу. Дотик будь-коли зупиняє рух.
 const MIN_SWIPE = 24; // коротший рух пальцем не вважаємо свайпом, px
-const STOP_GAP = 6; // настільки близько до зупинки — вже на місці, px
 const CALM_FRAMES = 3; // скільки кадрів поспіль сторінка має майже стояти
 
 import { isIntroOff } from './intro-toggle';
+import { STOP_GAP, getStops } from './journey-stops';
 
 const stageRefs = [...document.querySelectorAll('.journey .stage')];
-const siteRef = document.querySelector('.js-site');
 const isStatic = document.documentElement.classList.contains('is-static');
 
 if (stageRefs.length && !isStatic) {
@@ -17,14 +16,6 @@ if (stageRefs.length && !isStatic) {
   let glide = null;
   let watcher = 0;
   let startY = 0;
-
-  const getStops = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    // остання зупинка — початок класичного сайту
-    return [...stageRefs, siteRef]
-      .filter(Boolean)
-      .map(ref => Math.min(max, ref.getBoundingClientRect().top + window.scrollY));
-  };
 
   const stop = () => {
     cancelAnimationFrame(watcher);
@@ -36,7 +27,7 @@ if (stageRefs.length && !isStatic) {
     const y = window.scrollY;
     const moved = y - startY;
     if (isIntroOff()) return;
-    const stops = getStops();
+    const stops = getStops(); // остання зупинка — початок класичного сайту
     const siteTop = stops[stops.length - 1];
     // у класичному сайті гортаємо звичайно, без доводки
     if (startY > siteTop - STOP_GAP && y > siteTop) return;

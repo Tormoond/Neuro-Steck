@@ -14,17 +14,27 @@ const TITLE_BREAK = 6; // на портретних екранах: "NEURO-" / "
 const LINE_HEIGHT = 1.2;
 let taglineFont = taglineFontData;
 
-// Кирилицю для 3D-підпису завантажуємо, лише коли вибрали українську
+// Підпис може мати виділене слово: '<em>IT</em> started…' → текст і номери золотих літер
+const readTagline = () => {
+  const [before, accent, after] = translate('tagline').split(/<\/?em>/);
+  return { text: before + (accent ?? '') + (after ?? ''), from: before.length, to: before.length + (accent ?? '').length };
+};
+
+// Кирилицю й чеські літери для 3D-підпису завантажуємо, лише коли вибрали таку мову
 const ensureGlyphs = async text => {
   if ([...text].every(char => taglineFont.glyphs[char])) return;
   try {
-    const { default: cyrillic } = await import('../fonts/typeface/source-serif-italic-cyrillic.typeface.json');
-    taglineFont = { ...taglineFontData, glyphs: { ...cyrillic.glyphs, ...taglineFontData.glyphs } };
+    const { default: extra } = /[\u0400-\u04ff]/.test(text)
+      ? await import('../fonts/typeface/source-serif-italic-cyrillic.typeface.json')
+      : await import('../fonts/typeface/newsreader-italic-czech.typeface.json');
+    taglineFont = { ...taglineFontData, glyphs: { ...extra.glyphs, ...taglineFontData.glyphs } };
   } catch (error) {
     console.warn('Tagline letters not loaded:', error);
   }
 };
 
+const LETTER_TIME = 1.3; // скільки летить одна літера, с
+const TAGLINE_STAGGER = 0.03; // пауза між літерами підпису, с
 const BOLT_GLOW = 1.5; // стале світіння блискавки в назві (як у літер без розжарення × 3)
 
 // Контур блискавки (той самий, що icon-bolt), висота 20
@@ -45,7 +55,7 @@ const createBoltShape = height => {
   return shape;
 };
 
-const createLetters = (text, fontData, depth, bevel, frontColor, detail) => {
+const createLetters = (text, fontData, depth, bevel, frontColor, detail, accent = { from: 0, to: 0 }) => {
   const font = new Font(fontData);
   const capHeight = Math.max(...font.generateShapes('E', 1)[0].getPoints().map(p => p.y));
   const shapes = new Map(); // однакові літери ділять одну геометрію
@@ -71,18 +81,19 @@ const createLetters = (text, fontData, depth, bevel, frontColor, detail) => {
     return { geometry, cx, cy, cap };
   };
 
-  return [...text].map(char => {
+  return [...text].map((char, index) => {
     const isBolt = char === BOLT;
+    const isGold = isBolt || (index >= accent.from && index < accent.to);
     const glyph = fontData.glyphs[char];
     const advance = isBolt ? capHeight * 0.84 : (glyph || fontData.glyphs[' ']).ha / fontData.resolution;
     if (char === ' ' || (!glyph && !isBolt)) return { advance };
     if (!shapes.has(char)) shapes.set(char, createShape(char));
     const { geometry, cx, cy, cap } = shapes.get(char);
     const front = new MeshStandardMaterial({
-      color: isBolt ? 0xffc14d : frontColor,
+      color: isGold ? 0xffc14d : frontColor,
       roughness: 0.45,
       metalness: 0.1,
-      emissive: isBolt ? 0xffa726 : 0xffdcae,
+      emissive: isGold ? 0xffa726 : 0xffdcae,
       transparent: true,
     });
     const side = new MeshStandardMaterial({
@@ -122,10 +133,13 @@ const arrange = (letters, breakAt, isCentered) => {
 };
 
 export const createTitle = async () => {
-  await ensureGlyphs(translate('tagline'));
+  await ensureGlyphs(readTagline().text);
   const group = new Group();
   const title = createLetters(TITLE, titleFontData, 0.28, 0.03, 0xf6eee0, { curve: 10, bevel: 3 });
-  const createTagline = () => createLetters(translate('tagline'), taglineFont, 0.05, 0.008, 0xfbecce, { curve: 6, bevel: 1 });
+  const createTagline = () => {
+    const { text, ...accent } = readTagline();
+    return createLetters(text, taglineFont, 0.05, 0.008, 0xfbecce, { curve: 6, bevel: 1 }, accent);
+  };
   let tagline = createTagline();
   let taglineStart = 1.9;
   let now = 0;
@@ -158,7 +172,7 @@ export const createTitle = async () => {
   const animate = (letters, { time, start, stagger, from, fade, emissive }) => {
     letters.forEach(({ mesh, x, y, glow }, i) => {
       if (!mesh) return;
-      const p = clamp01((time - start - i * stagger) / 1.3);
+      const p = clamp01((time - start - i * stagger) / LETTER_TIME);
       const k = Math.pow(1 - p, 4);
       mesh.position.set(x + from.x * k, y + from.y * k, from.z * k);
       mesh.rotation.set(from.rx * k, from.ry * k, 0);
@@ -187,7 +201,7 @@ export const createTitle = async () => {
     animate(tagline, {
       time,
       start: taglineStart,
-      stagger: 0.03,
+      stagger: TAGLINE_STAGGER,
       from: { x: 0, y: -0.7, z: -1, rx: -1.5, ry: 0 },
       fade,
       emissive: 0.42 + heat * 0.2,
@@ -195,9 +209,9 @@ export const createTitle = async () => {
   };
 
   onLanguageChange(async () => {
-    const text = translate('tagline');
+    const { text } = readTagline();
     await ensureGlyphs(text);
-    if (text !== translate('tagline')) return; // поки завантажували, мову змінили ще раз
+    if (text !== readTagline().text) return; // поки завантажували, мову змінили ще раз
     tagline.forEach(({ mesh }) => {
       if (!mesh) return;
       taglineGroup.remove(mesh);
@@ -210,5 +224,8 @@ export const createTitle = async () => {
     if (frame) layout(frame);
   });
 
-  return { group, layout, update };
+  // мить, коли остання літера підпису стала на місце
+  const getEnd = () => taglineStart + (tagline.length - 1) * TAGLINE_STAGGER + LETTER_TIME;
+
+  return { group, layout, update, getEnd };
 };

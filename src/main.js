@@ -17,6 +17,7 @@ import './js/intro-toggle';
 import './js/site-reveal';
 import './js/site-parallax';
 import './js/leads-estimate';
+import './js/run-button';
 
 // Smooth wheel scrolling and section links
 import './js/smooth-scroll';

@@ -5,19 +5,10 @@
 .services-item {
   padding: 14px 0;
   border-top: 1px solid var(--line);
-  transition: border-color 400ms ease;
-}
-
-/* рядок, обраний у меню */
-.services-item.is-picked {
-  border-top-color: var(--accent);
-}
-
-.services-item.is-picked .services-name {
-  color: var(--accent);
 }
 
 .services-name {
+  color: var(--accent);
   font-size: 20px;
   font-weight: 600;
 }

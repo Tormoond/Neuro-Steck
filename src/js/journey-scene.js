@@ -384,8 +384,11 @@ export const initScene = async (canvasRef, context) => {
     isCovered = false;
   });
   // екран завантаження зник — заголовок злітається вже на очах
+  let isOpen = !document.documentElement.classList.contains('has-loader');
+  let isTitleDone = false;
   document.addEventListener('loaderdone', () => {
     time = 0;
+    isOpen = true;
   });
   let warmUp = null; // вигляд, який треба один раз намалювати непомітно, перед справжнім кадром
   let isWarm = false;
@@ -398,6 +401,10 @@ export const initScene = async (canvasRef, context) => {
     last = now;
     const dt = Math.min(0.05, Math.max(0.001, raw));
     time += dt;
+    if (isOpen && !isTitleDone && time >= title.getEnd()) {
+      isTitleDone = true;
+      document.dispatchEvent(new Event('titledone')); // для кнопки RUN
+    }
     if (warmUp) {
       drawAs(warmUp.view);
       warmUp.resolve();

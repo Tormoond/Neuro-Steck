@@ -1,16 +1,86 @@
-.work-type {
-  margin-top: 14px;
+/* підпис над заголовком історії */
+.story-caption {
+  margin-bottom: 14px;
   color: var(--accent);
   font-size: 18px;
 }
 
-.work-type + .panel-text {
-  margin-top: 10px;
+/* «170 мільйонів» — друга сходинка після заголовка */
+.story-figure {
+  margin-top: 28px;
+  color: var(--hover-color);
+  font-family: var(--font-serif);
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.story-figure + .story-figure-text {
+  margin-top: 8px;
+}
+
+.story-jobs .panel-title em {
+  display: block;
+}
+
+/* тексти довші за екран-ілюстрацію: темніша підкладка на всю висоту */
+.work-section .panel::before {
+  inset: -190px -260px;
 }
 
 /* Вертикальний екран: підіймаємо текст ближче до екрана проєкту */
 @media (max-aspect-ratio: 11/10) {
   .work-section .stage-pin {
     padding-bottom: 16vh;
+  }
+}
+
+/* телефон: найдовша історія має вміститися під екраном-ілюстрацією */
+@media (max-width: 767px) and (max-aspect-ratio: 11/10) {
+  .story-jobs .stage-pin {
+    padding-bottom: 5vh;
+  }
+
+  .story-jobs .panel-title {
+    font-size: 32px;
+  }
+
+  .story-jobs .panel-text {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .story-jobs .story-figure {
+    margin-top: 16px;
+    font-size: 25px;
+  }
+
+  .story-jobs .story-figure-text {
+    margin-top: 6px;
+  }
+}
+
+@media (min-aspect-ratio: 11/10) and (max-height: 500px) {
+  .story-jobs .panel-title {
+    font-size: 26px;
+  }
+
+  .story-jobs .panel-text {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+
+  .story-jobs .story-figure {
+    margin-top: 10px;
+    font-size: 20px;
+  }
+
+  .story-jobs .story-figure-text {
+    margin-top: 4px;
+  }
+
+  .story-caption {
+    margin-bottom: 4px;
+    font-size: 15px;
   }
 }

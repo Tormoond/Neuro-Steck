@@ -1,7 +1,13 @@
-// М'яка прокрутка: колесо миші не стрибає рядками, а пливе з інерцією,
+// М'яка прокрутка: колесо миші не стрибає рядками, а пливе з інерцією.
+// У 3D-подорожі досить одного руху колеса: сайт сам доїжджає до сусіднього екрана,
 // посилання меню доїжджають до розділу з розгоном і гальмуванням.
 // На сенсорних екранах колесо не чіпаємо (там свій свайп — js/touch-glide.js),
 // а з вимкненою в системі анімацією все працює як звичайно.
+import { FLIGHT_MS, STOP_GAP, getStops } from './journey-stops';
+
+const MIN_TURN = 24; // менший рух колеса чи тачпада — випадковий, px
+const GESTURE_GAP = 150; // пауза, після якої рух колеса вважаємо новим, мс
+const REST = 900; // стільки після зупинки гасимо інерцію тачпада, мс
 const EASE_RATE = 9; // що більше, то швидше сторінка доганяє колесо
 const LINE_HEIGHT = 40; // крок «рядка», якщо мишка рахує рядками, px
 
@@ -13,10 +19,15 @@ let target = 0;
 let position = 0; // власна позиція: браузер округлює scrollY, і без неї рух міг не завершитись
 let frame = 0;
 let last = 0;
-let glide = null; // переліт до розділу: { from, to, start, duration }
+let turned = 0; // скільки накрутили колесом за цей рух
+let turnedAt = -Infinity;
+let arrivedAt = -Infinity; // коли автодокрутка довезла до зупинки
+let glide = null; // переліт до розділу: { from, to, start, duration, ease }
 
 const maxScroll = () => rootRef.scrollHeight - window.innerHeight;
 const clamp = value => Math.min(maxScroll(), Math.max(0, value));
+// довгий політ: м'якіший розгін, рівний хід
+const easeSine = t => (1 - Math.cos(Math.PI * t)) / 2;
 const easeInOut = t => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 const stop = () => {
@@ -30,8 +41,11 @@ const step = now => {
   last = now;
   if (glide) {
     const t = Math.min(1, (now - glide.start) / glide.duration);
-    position = glide.from + (glide.to - glide.from) * easeInOut(t);
-    if (t >= 1) glide = null;
+    position = glide.from + (glide.to - glide.from) * glide.ease(t);
+    if (t >= 1) {
+      if (glide.isStep) arrivedAt = now;
+      glide = null;
+    }
   } else {
     position += (target - position) * (1 - Math.exp(-dt * EASE_RATE));
     if (Math.abs(target - position) < 0.5) position = target;
@@ -47,8 +61,8 @@ const run = () => {
   frame = requestAnimationFrame(step);
 };
 
-// Плавний переліт до позиції (посилання в меню, кнопки)
-export const scrollToY = y => {
+// Плавний переліт до позиції (посилання в меню, кнопки); duration — для довгого польоту, мс
+export const scrollToY = (y, { duration } = {}) => {
   const to = clamp(y);
   if (isReduced) {
     window.scrollTo({ top: to, behavior: 'instant' });
@@ -58,8 +72,27 @@ export const scrollToY = y => {
   const from = window.scrollY;
   const screens = Math.abs(to - from) / window.innerHeight;
   target = to;
-  glide = { from, to, start: performance.now(), duration: Math.min(2600, 700 + screens * 160) };
+  glide = {
+    from,
+    to,
+    start: performance.now(),
+    duration: duration ?? Math.min(2600, 700 + screens * 160),
+    ease: duration ? easeSine : easeInOut,
+  };
   run();
+};
+
+// Автодокрутка: від будь-якого місця подорожі до сусідньої зупинки
+const stepTo = (stops, direction) => {
+  const from = window.scrollY;
+  const to =
+    direction > 0 ? stops.find(top => top > from + STOP_GAP) : stops.findLast(top => top < from - STOP_GAP);
+  if (to === undefined) return;
+  const screens = Math.abs(to - from) / window.innerHeight;
+  const isFlight = direction > 0 && from < stops[1] - STOP_GAP; // крізь лампу летимо повільніше
+  const flight = (FLIGHT_MS * (to - from)) / (stops[1] - stops[0]);
+  scrollToY(to + 1, { duration: Math.max(900, isFlight ? flight : 900 + screens * 500) });
+  if (glide) glide.isStep = true;
 };
 
 const onWheel = event => {
@@ -68,12 +101,39 @@ const onWheel = event => {
   if (rootRef.classList.contains('has-loader') || document.body.classList.contains('is-menu-open')) return;
   event.preventDefault();
   const unit = event.deltaMode === 1 ? LINE_HEIGHT : event.deltaMode === 2 ? window.innerHeight : 1;
+  const delta = event.deltaY * unit;
+  const direction = Math.sign(delta);
+  const now = performance.now();
+  const gap = now - turnedAt;
+  if (!direction) return;
+  turnedAt = now;
+  // щойно доїхали, а тачпад ще шле інерцію того самого руху
+  if (!glide && gap < GESTURE_GAP && now - arrivedAt < REST) return;
+
+  const stops = getStops();
+  const siteTop = stops[stops.length - 1] ?? -Infinity;
+  const { scrollY } = window;
+  const isInJourney = scrollY < siteTop - STOP_GAP || (direction < 0 && scrollY <= siteTop + STOP_GAP);
+  if (isInJourney) {
+    if (glide && Math.sign(glide.to - glide.from) === direction) return; // вже їдемо туди
+    turned = gap > GESTURE_GAP || Math.sign(turned) !== direction ? delta : turned + delta;
+    if (Math.abs(turned) < MIN_TURN) return;
+    turned = 0;
+    stepTo(stops, direction);
+    return;
+  }
+
   if (!frame || glide) {
     glide = null;
-    target = window.scrollY;
+    target = scrollY;
     position = target;
   }
-  target = clamp(target + event.deltaY * unit);
+  target = clamp(target + delta);
+  // знизу догори: спершу зупиняємось на початку сайту, у подорож веде вже наступний рух
+  if (target < siteTop + 1) {
+    target = siteTop + 1;
+    arrivedAt = now;
+  }
   run();
 };
 

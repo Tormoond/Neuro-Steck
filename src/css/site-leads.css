@@ -274,32 +274,6 @@
   }
 }
 
-/* вхід з першого екрана подорожі: нижче назви, над підказкою про прокрутку */
-.home-shortcut {
-  position: absolute;
-  right: 0;
-  bottom: 88px;
-  left: 0;
-  width: max-content;
-  max-width: calc(100% - 32px);
-  margin: 0 auto;
-}
-
-.home-shortcut .btn {
-  min-height: 52px;
-  padding: 0 26px;
-}
-
-@media (max-height: 500px) {
-  .home-shortcut {
-    bottom: 58px;
-  }
-
-  .home-shortcut .btn {
-    min-height: 44px;
-  }
-}
-
 .site-contact-estimate {
   max-width: 34em;
   margin: -12px 0 32px;

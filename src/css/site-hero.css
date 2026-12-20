@@ -16,6 +16,15 @@
   background: none;
 }
 
+/* Екран закріплений: наступна секція наїжджає на нього зверху.
+   --hero-top ставить js/site-cover.js, коли вміст вищий за екран: тоді його спершу видно до кінця */
+@media (prefers-reduced-motion: no-preference) {
+  .site-hero {
+    position: sticky;
+    top: var(--hero-top, 0px);
+  }
+}
+
 /* Шари глибини: сяйво й вогники пливуть з різною швидкістю (js/site-parallax.js) */
 .site-hero-depth {
   position: absolute;
@@ -37,6 +46,35 @@
   height: 900px;
   background: radial-gradient(closest-side, rgb(var(--accent-rgb) / 0.16), transparent);
   transform: translate(-50%, -50%);
+}
+
+/* світло за курсором: широке сяйво і яскравіша серцевина (js/hero-cursor.js) */
+.site-hero-halo,
+.site-hero-spark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+
+.site-hero-halo {
+  width: 620px;
+  height: 620px;
+  background: radial-gradient(
+    closest-side,
+    rgb(242 165 58 / 0.3),
+    rgb(242 165 58 / 0.14) 35%,
+    rgb(217 104 26 / 0.05) 68%,
+    transparent
+  );
+}
+
+.site-hero-spark {
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(closest-side, rgb(255 226 170 / 0.38), rgb(242 175 80 / 0.14) 45%, transparent);
 }
 
 /* розмиті золоті вогники на різній «глибині» */
@@ -91,7 +129,7 @@
   position: relative;
 }
 
-/* прокрутили далі — перший екран відпливає й гасне */
+/* наступна секція наїжджає — перший екран гасне під нею */
 .has-parallax .site-hero-inner {
   opacity: calc(1 + min(0, var(--progress, 0)) * 1.5);
 }

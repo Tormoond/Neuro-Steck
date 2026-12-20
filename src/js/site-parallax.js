@@ -59,6 +59,12 @@ const queue = () => {
   requestAnimationFrame(update);
 };
 
+// Закріплений екран (js-pin) стоїть, поки сторінка їде: наскільки він зараз нижче свого місця
+const getPinShift = ref => {
+  const pinRef = ref.closest('.js-pin');
+  return pinRef ? pinRef.getBoundingClientRect().top - pinRef.parentElement.getBoundingClientRect().top : 0;
+};
+
 // Де центр кожного шару без зсуву
 const measure = () => {
   viewHeight = window.innerHeight;
@@ -71,7 +77,7 @@ const measure = () => {
       return;
     }
     const rect = layer.ref.getBoundingClientRect();
-    layer.center = rect.top + window.scrollY + rect.height / 2;
+    layer.center = rect.top - getPinShift(layer.ref) + window.scrollY + rect.height / 2;
   });
   isQueued = false;
   queue();

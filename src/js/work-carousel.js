@@ -28,6 +28,8 @@ const MAX_WINDOW = 640; // найбільша ширина вікна, px
 const MIN_HEIGHT = 560; // на нижчому екрані сцена не вміститься, px
 const STEP = 0.45; // прокрутки на одну роботу, у висотах екрана
 const REST = 0.06; // біля вікна камера трохи стоїть, частка кроку
+const COVER_LIFT = 0.07; // відгуки наїжджають — сцена відпливає вгору, частка екрана…
+const COVER_FADE = 0.65; // …і гасне
 const CATCH_MS = 500; // розігнана прокрутка спершу зупиняється на першій роботі
 const SETTLE_MS = 140; // прокрутка стихла — доїжджаємо до вікна
 const SETTLE_FROM = 0.12; // зрушили менше — повертаємось
@@ -64,6 +66,7 @@ if (rootRef && isReduced) {
 }
 
 if (rootRef && !isReduced) {
+  const pinRef = rootRef.querySelector('.work-pin');
   const stageRef = rootRef.querySelector('.js-work-stage');
   const worldRef = rootRef.querySelector('.js-work-world');
   const currentRef = rootRef.querySelector('.js-work-current');
@@ -92,6 +95,7 @@ if (rootRef && !isReduced) {
   let step = 1; // прокрутки на одну роботу, px
   let turn = 0; // поворот камери, градуси
   let place = -1; // де камера: 0 — перше вікно, 1 — друге, 0.5 — посередині
+  let covered = 0; // наскільки сцену вже накрили відгуки, 0…1
   let shown = -1; // номер у лічильнику
   let typing = 0;
   let typed = null; // вікно, у якому зараз друкується
@@ -178,6 +182,12 @@ if (rootRef && !isReduced) {
     frame = 0;
     if (!isOn) return;
     const { top } = rootRef.getBoundingClientRect();
+    const cover = clamp((-top - last * step) / window.innerHeight);
+    if (cover !== covered) {
+      covered = cover;
+      pinRef.style.translate = cover ? `0 ${(-cover * COVER_LIFT * window.innerHeight).toFixed(1)}px` : '';
+      pinRef.style.opacity = cover ? (1 - cover * COVER_FADE).toFixed(3) : '';
+    }
     const next = clamp(-top / step, 0, last);
     if (next !== place) {
       place = next;
@@ -238,7 +248,8 @@ if (rootRef && !isReduced) {
     isOn = window.innerHeight >= MIN_HEIGHT;
     rootRef.classList.toggle('is-3d', isOn);
     if (!isOn) {
-      [worldRef, ...items.flatMap(({ ref, shadeRef }) => [ref, shadeRef])].forEach(ref => ref.removeAttribute('style'));
+      covered = 0;
+      [pinRef, worldRef, ...items.flatMap(({ ref, shadeRef }) => [ref, shadeRef])].forEach(ref => ref.removeAttribute('style'));
       items.forEach(fillText);
       return;
     }

@@ -15,6 +15,23 @@
   position: relative;
 }
 
+/* Секція наїжджає на роботи, як аркуш поверх сцени. Роботи сіткою (менше руху,
+   дуже низький екран) не стоять на місці, тож там відгуки йдуть просто за ними */
+.site-work:has(.is-3d) + .site-reviews {
+  z-index: 1;
+  margin-top: -100vh;
+  margin-top: -100svh;
+  border-top-color: rgb(var(--accent-rgb) / 0.4); /* край видно на темному тлі */
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -24px 70px rgb(0 0 0 / 0.55);
+}
+
+@media (min-width: 768px) {
+  .site-work:has(.is-3d) + .site-reviews {
+    border-radius: 40px 40px 0 0;
+  }
+}
+
 /* --- Напис позаду --- */
 .review-wall {
   position: absolute;

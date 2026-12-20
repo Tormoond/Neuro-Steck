@@ -16,6 +16,8 @@ import './js/open-close-mobile-menu';
 // Intro switch and the classic site after the journey
 import './js/intro-toggle';
 import './js/site-reveal';
+import './js/site-cover';
+import './js/hero-cursor';
 import './js/site-parallax';
 import './js/site-assembly';
 import './js/leads-estimate';

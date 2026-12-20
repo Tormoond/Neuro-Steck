@@ -1,49 +1,27 @@
-.about-panel {
-  display: flex;
-  flex-direction: column-reverse;
+/* Фінал подорожі: великий заголовок посередині екрана, за будь-якої його форми */
+.about-section .stage-pin {
   align-items: center;
-  gap: 24px;
 }
 
-/* Фото завжди видно повністю */
-.about-img {
-  width: auto;
-  height: auto;
-  max-height: 46vh;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow: 0 0 90px rgb(var(--accent-rgb) / 0.18);
+.about-panel {
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
 }
 
-@media (min-aspect-ratio: 11/10) {
-  .about-panel {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 64px;
-  }
-
-  .about-content {
-    max-width: 560px;
-  }
-
-  .about-img {
-    max-height: 72vh;
-  }
+.about-panel .panel-text {
+  margin-right: auto;
+  margin-left: auto;
 }
 
-@media (min-width: 1360px) {
-  .about-img {
-    margin-right: 60px;
+@media (min-width: 768px) {
+  .about-panel .panel-text {
+    font-size: 21px;
   }
 }
 
 @media (min-aspect-ratio: 11/10) and (max-height: 500px) {
-  .about-panel {
-    gap: 32px;
-  }
-
-  .about-img {
-    max-height: 74vh;
+  .about-panel .panel-text {
+    font-size: 16px;
   }
 }

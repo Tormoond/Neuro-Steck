@@ -81,10 +81,6 @@
   .panel-right {
     margin-left: auto;
   }
-
-  .panel-wide {
-    max-width: none;
-  }
 }
 
 @media (min-width: 1280px) {
@@ -100,10 +96,6 @@
 @media (min-aspect-ratio: 11/10) and (max-height: 500px) {
   .panel {
     max-width: 46%;
-  }
-
-  .panel-wide {
-    max-width: none;
   }
 
   .panel-title {

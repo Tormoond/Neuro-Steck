@@ -67,6 +67,13 @@
   height: calc(100svh + var(--work-scroll, 0px)); /* довжина прокрутки через усі роботи */
 }
 
+/* після останньої роботи сцена ще один екран стоїть на місці, а відгуки наїжджають на неї
+   (зсув назустріч — у css/site-reviews.css) */
+.site-work:has(+ .site-reviews) .is-3d {
+  height: calc(200vh + var(--work-scroll, 0px));
+  height: calc(200svh + var(--work-scroll, 0px));
+}
+
 .is-3d .work-pin {
   position: sticky;
   top: 0;

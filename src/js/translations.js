@@ -126,6 +126,10 @@ export const translations = {
     launchName: 'Запускаємо',
     launchText: 'Підключаємо до ваших інструментів і вмикаємо.',
 
+    futureCaption: 'Майбутнє',
+    futureTitle: 'Майбутнє <em>вже тут.</em>',
+    futureText: 'Можливості не чекають. Нехай AI працює на ваш бізнес уже сьогодні.',
+
     aboutTitle: 'Людина за цим світлом',
     aboutText: 'Розкажіть відвідувачам, хто ви і чому заснували Neuro-Steck.',
     aboutPhoto: 'Портрет засновника Neuro-Steck біля високого вікна',
@@ -262,6 +266,10 @@ export const translations = {
     buildText: 'Agenti, automatizace a weby na míru.',
     launchName: 'Spouštíme',
     launchText: 'Napojíme je na vaše nástroje a zapneme.',
+
+    futureCaption: 'Budoucnost',
+    futureTitle: 'Budoucnost <em>je tady.</em>',
+    futureText: 'Příležitosti nečekají. Ať AI pracuje pro vaši firmu už dnes.',
 
     aboutTitle: 'Člověk za tím světlem',
     aboutText: 'Řekněte návštěvníkům, kdo jste a proč jste založili Neuro-Steck.',

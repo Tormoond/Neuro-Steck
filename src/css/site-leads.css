@@ -1,7 +1,11 @@
 /* Калькулятор старих лідів: поле ламп (canvas), повзунки й підсумок */
 .site-leads {
+  position: relative;
+  z-index: 1; /* наїжджає на закріплений перший екран */
   overflow: clip;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid rgb(var(--accent-rgb) / 0.4); /* край, що наїжджає, має бути видно */
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -24px 70px rgb(0 0 0 / 0.55);
 }
 
 .site-leads .site-title {
@@ -186,6 +190,10 @@
 }
 
 @media (min-width: 768px) {
+  .site-leads {
+    border-radius: 40px 40px 0 0;
+  }
+
   .site-leads-tool {
     gap: 32px;
     margin-top: 48px;

@@ -29,9 +29,9 @@
     
     <script type="module" crossorigin src="/Neuro-Steck/commonHelpers.js"></script>
     <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/vendor-1258fd73.js">
-    <link rel="stylesheet" href="/Neuro-Steck/assets/index-59eca40a.css">
-    <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/journey-699df694.js">
-    <script>if (!document.documentElement.classList.contains('is-intro-off') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ["/Neuro-Steck/assets/journey-scene-297611e9.js","/Neuro-Steck/assets/three-9883a97f.js"].forEach(href => { const link = document.createElement('link'); link.rel = 'modulepreload'; link.crossOrigin = ''; link.href = href; document.head.append(link); }), ["/Neuro-Steck/assets/studio-env-a08286fe.webp","/Neuro-Steck/assets/brass-66f171dc.webp"].forEach(href => { const link = document.createElement('link'); link.rel = 'preload'; link.as = 'image'; link.crossOrigin = 'anonymous'; link.href = href; document.head.append(link); });</script>
+    <link rel="stylesheet" href="/Neuro-Steck/assets/index-424c4443.css">
+    <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/journey-62875228.js">
+    <script>if (!document.documentElement.classList.contains('is-intro-off') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ["/Neuro-Steck/assets/journey-scene-297611e9.js","/Neuro-Steck/assets/three-9883a97f.js"].forEach(href => { const link = document.createElement('link'); link.rel = 'modulepreload'; link.crossOrigin = ''; link.href = href; document.head.append(link); }), ["/Neuro-Steck/assets/brass-66f171dc.webp","/Neuro-Steck/assets/studio-env-a08286fe.webp"].forEach(href => { const link = document.createElement('link'); link.rel = 'preload'; link.as = 'image'; link.crossOrigin = 'anonymous'; link.href = href; document.head.append(link); });</script>
   </head>
   <body>
     <!-- Екран завантаження «приціл»: лічильник 0–100% у кільці, яке сходиться разом зі справжнім
@@ -451,17 +451,17 @@
     <p class="site-eyebrow reveal js-reveal" data-i18n="navServices">Services</p>
     <h2 class="site-title reveal js-reveal" data-i18n="servicesTitle">Think. Build. Launch.</h2>
     <ul class="site-services-list">
-      <li class="site-service reveal js-reveal js-service-item" data-service="think" data-parallax="0" data-parallax-from="768">
+      <li class="site-service reveal js-reveal js-service-item" data-service="think" data-parallax="0" data-parallax-from="1280">
         <span class="site-service-number" aria-hidden="true" data-parallax="-0.1">01</span>
         <h3 class="site-service-name" data-i18n="thinkName">Think</h3>
         <p class="site-service-text" data-i18n="thinkText">We find where AI actually saves you time.</p>
       </li>
-      <li class="site-service reveal js-reveal js-service-item" data-service="build" data-parallax="0.06" data-parallax-from="768">
+      <li class="site-service reveal js-reveal js-service-item" data-service="build" data-parallax="0.06" data-parallax-from="1280">
         <span class="site-service-number" aria-hidden="true" data-parallax="-0.1">02</span>
         <h3 class="site-service-name" data-i18n="buildName">Build</h3>
         <p class="site-service-text" data-i18n="buildText">Agents, automations and websites, made to fit.</p>
       </li>
-      <li class="site-service reveal js-reveal js-service-item" data-service="launch" data-parallax="0.12" data-parallax-from="768">
+      <li class="site-service reveal js-reveal js-service-item" data-service="launch" data-parallax="0.12" data-parallax-from="1280">
         <span class="site-service-number" aria-hidden="true" data-parallax="-0.1">03</span>
         <h3 class="site-service-name" data-i18n="launchName">Launch</h3>
         <p class="site-service-text" data-i18n="launchText">We connect it to your tools and switch it on.</p>
@@ -478,37 +478,404 @@
   </p>
 </div>
 
-      <section class="site-section site-work" id="site-work">
-  <div class="container">
-    <p class="site-eyebrow reveal js-reveal" data-i18n="navWork">Work</p>
-    <h2 class="site-title reveal js-reveal" data-i18n="siteWorkTitle">Selected projects</h2>
-    <ul class="site-work-list">
-      <!-- Замість візерунка в .site-project-visual можна вставити скріншот роботи -->
-      <li class="site-project reveal js-reveal" data-parallax="0" data-parallax-from="1280">
-        <div class="site-project-visual site-project-visual-1" aria-hidden="true" data-parallax-progress></div>
-        <p class="site-project-type" data-i18n="work1Type">AI agent</p>
-        <h3 class="site-project-title" data-i18n="work1Title">Project name 1</h3>
-        <p class="site-project-text" data-i18n="work1Text">
-          Placeholder project. Replace this line with what you built and for whom.
-        </p>
+      <!-- Роботи: вікна стоять у 3D-просторі, прокрутка веде камеру від одного до іншого (js/work-carousel.js).
+     Щоб додати проєкт, скопіюйте <li> і покладіть скріншот 830×479 у img/work.
+     data-quote і data-sections — тексти для перегляду проєкту (js/work-case.js) -->
+<section class="site-work" id="site-work">
+  <div class="work-carousel js-work">
+    <div class="work-pin">
+      <div class="container work-head">
+        <div>
+          <p class="site-eyebrow reveal js-reveal" data-i18n="navWork">Work</p>
+          <h2 class="site-title reveal js-reveal" data-i18n="siteWorkTitle">Selected projects</h2>
+        </div>
+        <p class="work-counter" aria-hidden="true"><span class="js-work-current">01</span> / 08</p>
+      </div>
+      <div class="work-stage js-work-stage">
+        <ul class="work-world js-work-world">
+          <li
+            class="work-window js-work-window"
+            data-command="open chego"
+            data-quote="A brand that is inspired by forms creates by nature."
+            data-sections="Home|Shop|About|Events|Contacts"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/chego</p>
+            <img class="work-window-image" src="/Neuro-Steck/assets/chego-b6a23b34.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">Chego</h3>
+                <p class="work-window-type" data-i18n="project1Type">Jewelry online store</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> Chego</span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open mimino"
+            data-quote="Whether you’re in the mood for a hearty breakfast, a light lunch, or a romantic dinner, our menu has something for everyone."
+            data-sections="Home|Hotel|Restaurant|Book a room|Book a table"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/mimino</p>
+            <img class="work-window-image" src="/Neuro-Steck/assets/mimino-509f220b.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">Mimino</h3>
+                <p class="work-window-type" data-i18n="project2Type">Restaurant and hotel complex</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> Mimino</span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open powerpulse"
+            data-quote="Transforming your body shape with Power Pulse"
+            data-sections="Sign up|Sign in|350+ video tutorials"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/powerpulse</p>
+            <img class="work-window-image" src="/Neuro-Steck/assets/powerpulse-34d25fda.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">PowerPulse</h3>
+                <p class="work-window-type" data-i18n="project3Type">Fitness app</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> PowerPulse</span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open fruitbox"
+            data-quote="Fresh harvest box is your one-stop place for a delicious fruit basket"
+            data-sections="How it works|Fruits|Reviews|Order"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/fruitbox</p>
+            <img class="work-window-image" src="/Neuro-Steck/assets/fruitbox-34432924.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">Fruitbox</h3>
+                <p class="work-window-type" data-i18n="project4Type">Fruit baskets to order</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> Fruitbox</span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open embroidery"
+            data-quote="Reviving the traditional Ukrainian artistry in every stitch."
+            data-sections="About us|Our collection|Customer order|Testimonials"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/embroidery</p>
+            <img class="work-window-image" src="/Neuro-Steck/assets/embroidery-a68460ef.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title" data-i18n="project5Title">Embroidery</h3>
+                <p class="work-window-type" data-i18n="project5Type">Handmade Ukrainian embroidery</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> <span data-i18n="project5Title">Embroidery</span></span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open wallet"
+            data-quote="Manage your finances masterfully!"
+            data-sections="Expense log|Your balance|Sign up|Sign in"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/wallet</p>
+            <img class="work-window-image" src="/Neuro-Steck/assets/wallet-6c268a06.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">Wallet</h3>
+                <p class="work-window-type" data-i18n="project6Type">Personal finance app</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> Wallet</span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open green-harvest"
+            data-quote="Organic vegetables to your diet today!"
+            data-sections="How it works|Vegetables|Reviews|Shop now"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/green-harvest</p>
+            <img class="work-window-image" src="/Neuro-Steck/assets/green-harvest-62c8791b.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">Green.Harvest</h3>
+                <p class="work-window-type" data-i18n="project7Type">Vegetable baskets with delivery</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> Green.Harvest</span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open english-excellence"
+            data-quote="Discover the joy of learning English with us!"
+            data-sections="About us|Our lessons|Teachers|Reviews|Contact us"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/english-excellence</p>
+            <img class="work-window-image" src="/Neuro-Steck/assets/english-excellence-06cdd97b.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">English Excellence</h3>
+                <p class="work-window-type" data-i18n="project8Type">English language lessons</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> English Excellence</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+      <!-- Відгуки: стос карток, верхня відлітає вбік і стає позаду (js/site-reviews.js).
+     TODO: тексти відгуків поки що заглушки. Щоб вставити справжній, замініть текст у review-text
+     і review-author та приберіть там data-i18n (або заведіть свій ключ у js/translations.js) -->
+<section class="site-reviews js-reviews" id="site-reviews">
+  <div class="review-wall" aria-hidden="true">
+    <p class="review-wall-row">PROJECT REVIEWS&ensp;PROJECT REVIEWS&ensp;PROJECT REVIEWS&ensp;PROJECT REVIEWS&ensp;</p>
+    <p class="review-wall-row">PROJECT REVIEWS&ensp;PROJECT REVIEWS&ensp;PROJECT REVIEWS&ensp;PROJECT REVIEWS&ensp;</p>
+  </div>
+  <div class="container review-head">
+    <p class="site-eyebrow reveal js-reveal" data-i18n="reviewsName">Reviews</p>
+    <h2 class="site-title reveal js-reveal" data-i18n="reviewsTitle">What clients say about the projects</h2>
+  </div>
+  <div class="review-stage js-review-stage">
+    <ul class="review-world js-review-world">
+      <li class="review-card js-review-card">
+        <div class="review-main">
+          <h3 class="review-title js-review-title">Chego</h3>
+          <p class="review-type" data-i18n="project1Type">Jewelry online store</p>
+          <img class="review-image" src="/Neuro-Steck/assets/chego-b6a23b34.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+          <figure class="review-quote">
+            <blockquote class="review-text js-review-text" data-i18n="reviewSample">The client's review will go here: what changed after the launch and what it was like to work with us.</blockquote>
+            <figcaption class="review-author">
+              <b data-i18n="reviewSampleName">Client's name</b>
+              <span data-i18n="reviewSampleRole">Position, company</span>
+            </figcaption>
+          </figure>
+        </div>
       </li>
-      <li class="site-project reveal js-reveal" data-parallax="0.07" data-parallax-from="1280">
-        <div class="site-project-visual site-project-visual-2" aria-hidden="true" data-parallax-progress></div>
-        <p class="site-project-type" data-i18n="work2Type">Automation</p>
-        <h3 class="site-project-title" data-i18n="work2Title">Project name 2</h3>
-        <p class="site-project-text" data-i18n="work2Text">
-          Placeholder project. Replace this line with the problem it solved.
-        </p>
+      <li class="review-card js-review-card">
+        <div class="review-main">
+          <h3 class="review-title js-review-title">Mimino</h3>
+          <p class="review-type" data-i18n="project2Type">Restaurant and hotel complex</p>
+          <img class="review-image" src="/Neuro-Steck/assets/mimino-509f220b.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+          <figure class="review-quote">
+            <blockquote class="review-text js-review-text" data-i18n="reviewSample">The client's review will go here: what changed after the launch and what it was like to work with us.</blockquote>
+            <figcaption class="review-author">
+              <b data-i18n="reviewSampleName">Client's name</b>
+              <span data-i18n="reviewSampleRole">Position, company</span>
+            </figcaption>
+          </figure>
+        </div>
       </li>
-      <li class="site-project reveal js-reveal" data-parallax="0.14" data-parallax-from="1280">
-        <div class="site-project-visual site-project-visual-3" aria-hidden="true" data-parallax-progress></div>
-        <p class="site-project-type" data-i18n="work3Type">Web product</p>
-        <h3 class="site-project-title" data-i18n="work3Title">Project name 3</h3>
-        <p class="site-project-text" data-i18n="work3Text">
-          Placeholder project. Replace this line with the result it brought.
-        </p>
+      <li class="review-card js-review-card">
+        <div class="review-main">
+          <h3 class="review-title js-review-title">PowerPulse</h3>
+          <p class="review-type" data-i18n="project3Type">Fitness app</p>
+          <img class="review-image" src="/Neuro-Steck/assets/powerpulse-34d25fda.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+          <figure class="review-quote">
+            <blockquote class="review-text js-review-text" data-i18n="reviewSample">The client's review will go here: what changed after the launch and what it was like to work with us.</blockquote>
+            <figcaption class="review-author">
+              <b data-i18n="reviewSampleName">Client's name</b>
+              <span data-i18n="reviewSampleRole">Position, company</span>
+            </figcaption>
+          </figure>
+        </div>
+      </li>
+      <li class="review-card js-review-card">
+        <div class="review-main">
+          <h3 class="review-title js-review-title">Fruitbox</h3>
+          <p class="review-type" data-i18n="project4Type">Fruit baskets to order</p>
+          <img class="review-image" src="/Neuro-Steck/assets/fruitbox-34432924.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+          <figure class="review-quote">
+            <blockquote class="review-text js-review-text" data-i18n="reviewSample">The client's review will go here: what changed after the launch and what it was like to work with us.</blockquote>
+            <figcaption class="review-author">
+              <b data-i18n="reviewSampleName">Client's name</b>
+              <span data-i18n="reviewSampleRole">Position, company</span>
+            </figcaption>
+          </figure>
+        </div>
+      </li>
+      <li class="review-card js-review-card">
+        <div class="review-main">
+          <h3 class="review-title js-review-title" data-i18n="project5Title">Embroidery</h3>
+          <p class="review-type" data-i18n="project5Type">Handmade Ukrainian embroidery</p>
+          <img class="review-image" src="/Neuro-Steck/assets/embroidery-a68460ef.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+          <figure class="review-quote">
+            <blockquote class="review-text js-review-text" data-i18n="reviewSample">The client's review will go here: what changed after the launch and what it was like to work with us.</blockquote>
+            <figcaption class="review-author">
+              <b data-i18n="reviewSampleName">Client's name</b>
+              <span data-i18n="reviewSampleRole">Position, company</span>
+            </figcaption>
+          </figure>
+        </div>
+      </li>
+      <li class="review-card js-review-card">
+        <div class="review-main">
+          <h3 class="review-title js-review-title">Wallet</h3>
+          <p class="review-type" data-i18n="project6Type">Personal finance app</p>
+          <img class="review-image" src="/Neuro-Steck/assets/wallet-6c268a06.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+          <figure class="review-quote">
+            <blockquote class="review-text js-review-text" data-i18n="reviewSample">The client's review will go here: what changed after the launch and what it was like to work with us.</blockquote>
+            <figcaption class="review-author">
+              <b data-i18n="reviewSampleName">Client's name</b>
+              <span data-i18n="reviewSampleRole">Position, company</span>
+            </figcaption>
+          </figure>
+        </div>
+      </li>
+      <li class="review-card js-review-card">
+        <div class="review-main">
+          <h3 class="review-title js-review-title">Green.Harvest</h3>
+          <p class="review-type" data-i18n="project7Type">Vegetable baskets with delivery</p>
+          <img class="review-image" src="/Neuro-Steck/assets/green-harvest-62c8791b.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+          <figure class="review-quote">
+            <blockquote class="review-text js-review-text" data-i18n="reviewSample">The client's review will go here: what changed after the launch and what it was like to work with us.</blockquote>
+            <figcaption class="review-author">
+              <b data-i18n="reviewSampleName">Client's name</b>
+              <span data-i18n="reviewSampleRole">Position, company</span>
+            </figcaption>
+          </figure>
+        </div>
+      </li>
+      <li class="review-card js-review-card">
+        <div class="review-main">
+          <h3 class="review-title js-review-title">English Excellence</h3>
+          <p class="review-type" data-i18n="project8Type">English language lessons</p>
+          <img class="review-image" src="/Neuro-Steck/assets/english-excellence-06cdd97b.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+          <figure class="review-quote">
+            <blockquote class="review-text js-review-text" data-i18n="reviewSample">The client's review will go here: what changed after the launch and what it was like to work with us.</blockquote>
+            <figcaption class="review-author">
+              <b data-i18n="reviewSampleName">Client's name</b>
+              <span data-i18n="reviewSampleRole">Position, company</span>
+            </figcaption>
+          </figure>
+        </div>
       </li>
     </ul>
+  </div>
+  <div class="review-controls">
+    <button class="review-button js-review-prev" type="button" aria-label="Previous review" data-i18n-label="reviewsPrev">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <button class="review-button review-pause js-review-pause" type="button">
+      <svg class="review-pause-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+      <svg class="review-pause-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l9 6-9 6z" /></svg>
+      <span class="review-pause-on"><span class="visually-hidden" data-i18n="reviewsPause">Pause the cards</span></span>
+      <span class="review-pause-off"><span class="visually-hidden" data-i18n="reviewsPlay">Play the cards</span></span>
+    </button>
+    <button class="review-button js-review-next" type="button" aria-label="Next review" data-i18n-label="reviewsNext">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+  </div>
+</section>
+
+      <!-- Часті запитання: звичайні details, відкрите лише одне (атрибут name). Скрипт не потрібен -->
+<section class="site-section site-faq" id="site-faq">
+  <div class="container site-faq-inner">
+    <div class="site-faq-head">
+      <p class="site-eyebrow reveal js-reveal">FAQ</p>
+      <h2 class="site-title reveal js-reveal" data-i18n="faqTitle">Frequently asked questions</h2>
+    </div>
+    <ul class="faq-list">
+      <li class="faq-item reveal js-reveal">
+        <details class="faq-details" name="faq" open>
+          <summary class="faq-question">
+            <h3 class="faq-question-text" data-i18n="faq1Question">How long does it take to build a website?</h3>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </summary>
+          <p class="faq-answer" data-i18n="faq1Answer">A landing page usually takes 1–2 weeks, a multi-page website or web app takes longer. You will get exact dates once we have discussed the task.</p>
+        </details>
+      </li>
+      <li class="faq-item reveal js-reveal">
+        <details class="faq-details" name="faq">
+          <summary class="faq-question">
+            <h3 class="faq-question-text" data-i18n="faq2Question">Do you do the design too?</h3>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </summary>
+          <p class="faq-answer" data-i18n="faq2Answer">Yes. I can work from your Figma file or create the design from scratch, and then build it.</p>
+        </details>
+      </li>
+      <li class="faq-item reveal js-reveal">
+        <details class="faq-details" name="faq">
+          <summary class="faq-question">
+            <h3 class="faq-question-text" data-i18n="faq3Question">Will the website work on phones?</h3>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </summary>
+          <p class="faq-answer" data-i18n="faq3Answer">Always. Every project is responsive and tested on phones, tablets and computers.</p>
+        </details>
+      </li>
+      <li class="faq-item reveal js-reveal">
+        <details class="faq-details" name="faq">
+          <summary class="faq-question">
+            <h3 class="faq-question-text" data-i18n="faq4Question">What do you need from me to start?</h3>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </summary>
+          <p class="faq-answer" data-i18n="faq4Answer">A short description of your business and goals, examples of websites you like, and your texts, photos or brand materials if you already have them.</p>
+        </details>
+      </li>
+      <li class="faq-item reveal js-reveal">
+        <details class="faq-details" name="faq">
+          <summary class="faq-question">
+            <h3 class="faq-question-text" data-i18n="faq5Question">Will you help after the launch?</h3>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </summary>
+          <p class="faq-answer" data-i18n="faq5Answer">Yes: hosting setup, updates, new sections and fixes once the website is live.</p>
+        </details>
+      </li>
+      <li class="faq-item reveal js-reveal">
+        <details class="faq-details" name="faq">
+          <summary class="faq-question">
+            <h3 class="faq-question-text" data-i18n="faq6Question">Where do we start?</h3>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </summary>
+          <p class="faq-answer" data-i18n="faq6Answer">Press “Order a project” or write to me below. I will reply with questions and a proposal.</p>
+        </details>
+      </li>
+    </ul>
+    <!-- про цю кнопку говорить остання відповідь -->
+    <a class="btn btn-primary site-faq-button reveal js-reveal js-nav-link" href="#site-contact" data-i18n="faqButton">Order a project</a>
   </div>
 </section>
 
@@ -527,7 +894,7 @@
         height="813"
       />
     </picture>
-    <div class="site-about-content" data-parallax="-0.08" data-parallax-from="768">
+    <div class="site-about-content" data-parallax="-0.08" data-parallax-from="1280">
       <p class="site-eyebrow reveal js-reveal" data-i18n="navAbout">About</p>
       <h2 class="site-title reveal js-reveal" data-i18n="aboutTitle">The person behind the light</h2>
       <p class="site-about-text reveal js-reveal" data-i18n="aboutText">
@@ -561,6 +928,45 @@
 </footer>
 
     </div>
+    <!-- Перегляд проєкту: відкривається кліком на вікно в «Роботах» (js/work-case.js).
+     Тексти карток беруться з data-quote і data-sections того самого вікна -->
+<dialog class="case js-case" aria-labelledby="case-title">
+  <div class="case-shade" aria-hidden="true"></div>
+  <canvas class="case-dust js-case-dust" aria-hidden="true"></canvas>
+  <div class="case-stage js-case-stage">
+    <div class="case-world js-case-world">
+      <div class="case-card js-case-card js-case-shot"></div>
+      <div class="case-card case-card-text js-case-card">
+        <p class="case-label" data-i18n="caseQuote">From the home page</p>
+        <p class="case-quote js-case-quote" lang="en"></p>
+        <span class="case-line js-case-line" aria-hidden="true"></span>
+      </div>
+      <div class="case-card case-card-text js-case-card">
+        <p class="case-label" data-i18n="caseSections">On the site</p>
+        <ul class="case-sections js-case-sections" lang="en"></ul>
+        <span class="case-line js-case-line" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+  <div class="case-end js-case-end">
+    <h2 class="case-title js-case-title" id="case-title"></h2>
+    <p class="case-type js-case-type"></p>
+    <div class="case-actions">
+      <a class="btn btn-primary js-case-contact" href="#site-contact" data-i18n="contactButton">Write to us</a>
+      <button class="btn btn-secondary js-case-next" type="button" data-i18n="caseNext">Next project</button>
+    </div>
+  </div>
+  <div class="case-steps js-case-steps">
+    <button class="case-step js-case-step" type="button" aria-label="Website" data-i18n-label="caseStepSite"></button>
+    <button class="case-step js-case-step" type="button" aria-label="Headline" data-i18n-label="caseStepQuote"></button>
+    <button class="case-step js-case-step" type="button" aria-label="Site sections" data-i18n-label="caseStepSections"></button>
+    <button class="case-step js-case-step" type="button" aria-label="Whole project" data-i18n-label="caseStepAll"></button>
+  </div>
+  <button class="case-close js-case-close" type="button" aria-label="Close project" data-i18n-label="caseClose" autofocus>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+  </button>
+</dialog>
+
 
     
   </body>

@@ -29,9 +29,9 @@
     
     <script type="module" crossorigin src="/Neuro-Steck/commonHelpers.js"></script>
     <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/vendor-1258fd73.js">
-    <link rel="stylesheet" href="/Neuro-Steck/assets/index-b10004b9.css">
-    <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/journey-d94a3e3b.js">
-    <script>if (!document.documentElement.classList.contains('is-intro-off') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ["/Neuro-Steck/assets/journey-scene-9024d08b.js","/Neuro-Steck/assets/three-9883a97f.js"].forEach(href => { const link = document.createElement('link'); link.rel = 'modulepreload'; link.crossOrigin = ''; link.href = href; document.head.append(link); }), ["/Neuro-Steck/assets/brass-66f171dc.webp","/Neuro-Steck/assets/studio-env-a08286fe.webp"].forEach(href => { const link = document.createElement('link'); link.rel = 'preload'; link.as = 'image'; link.crossOrigin = 'anonymous'; link.href = href; document.head.append(link); });</script>
+    <link rel="stylesheet" href="/Neuro-Steck/assets/index-59eca40a.css">
+    <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/journey-699df694.js">
+    <script>if (!document.documentElement.classList.contains('is-intro-off') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ["/Neuro-Steck/assets/journey-scene-297611e9.js","/Neuro-Steck/assets/three-9883a97f.js"].forEach(href => { const link = document.createElement('link'); link.rel = 'modulepreload'; link.crossOrigin = ''; link.href = href; document.head.append(link); }), ["/Neuro-Steck/assets/studio-env-a08286fe.webp","/Neuro-Steck/assets/brass-66f171dc.webp"].forEach(href => { const link = document.createElement('link'); link.rel = 'preload'; link.as = 'image'; link.crossOrigin = 'anonymous'; link.href = href; document.head.append(link); });</script>
   </head>
   <body>
     <!-- Екран завантаження «приціл»: лічильник 0–100% у кільці, яке сходиться разом зі справжнім
@@ -225,10 +225,13 @@
 
     <nav class="progress js-progress" aria-label="Sections" data-i18n-label="labelSections">
   <span class="progress-thread" aria-hidden="true"><span class="progress-light js-progress-light"></span></span>
+  <!-- одна крапка на кожен екран подорожі (.stage) -->
   <a class="progress-link js-nav-link" href="#home"><span data-i18n="navBulb">Bulb</span></a>
-  <a class="progress-link js-nav-link" href="#vision"><span data-i18n="navVision">Vision</span></a>
-  <a class="progress-link js-nav-link" href="#work"><span data-i18n="navWork">Work</span></a>
-  <a class="progress-link js-nav-link" href="#services"><span data-i18n="navServices">Services</span></a>
+  <a class="progress-link js-nav-link" href="#vision"><span>1964</span></a>
+  <a class="progress-link js-nav-link" href="#story-web"><span>1991</span></a>
+  <a class="progress-link js-nav-link" href="#story-power"><span data-i18n="storyPowerCaption">Full Power</span></a>
+  <a class="progress-link js-nav-link" href="#story-jobs"><span>2030</span></a>
+  <a class="progress-link js-nav-link" href="#services"><span data-i18n="storyNextCaption">The next decade</span></a>
   <a class="progress-link js-nav-link" href="#about"><span data-i18n="navAbout">About</span></a>
 </nav>
 
@@ -243,15 +246,12 @@
           >Neuro-<svg class="wordmark-bolt"><use href="/Neuro-Steck/assets/icons-1ee69144.svg#icon-bolt"></use></svg>teck</span
         >
       </h1>
-      <p class="home-text" data-i18n="tagline">The future is here.</p>
+      <p class="home-text" data-i18n="tagline"><em>IT</em> started with one word</p>
     </div>
-    <div class="home-shortcut js-home-hint">
-      <a class="btn btn-secondary js-nav-link" href="#site-leads" data-i18n="leadsEntry">What are your old leads worth?</a>
+    <!-- запускає політ крізь лампу, див. js/run-button.js -->
+    <div class="run js-run-place">
+      <button class="run-button js-run" type="button" aria-label="RUN: start the story" data-i18n-label="runLabel">RUN</button>
     </div>
-    <p class="home-hint js-home-hint" aria-hidden="true">
-      <span class="home-hint-mouse" data-i18n="hint">Scroll to switch on</span>
-      <span class="home-hint-touch" data-i18n="hintTouch">Swipe up to switch on</span>
-    </p>
   </div>
 </section>
 
@@ -259,9 +259,9 @@
   <div class="stage-pin">
     <div class="container">
       <div class="panel vision-panel js-panel">
-        <h2 class="vision-title js-panel-title" data-i18n="visionTitle">Neural ideas. <em>Switched on.</em></h2>
-        <p class="vision-text" data-i18n="visionText">
-          We design and build AI products that plug straight into your business.
+        <h2 class="vision-title js-panel-title" data-i18n="storyRunTitle" tabindex="-1">1964. <em>Someone typed “RUN.”</em></h2>
+        <p class="vision-text" data-i18n="storyRunText">
+          The first program written in BASIC ran at 4 a.m. when two people logged into the system. That was the entire digital world. BASIC made computers speak human language for the first time. Every app you use today still carries that spark.
         </p>
       </div>
     </div>
@@ -269,40 +269,42 @@
 </section>
 
       <div class="work" id="work">
-  <section class="stage work-section" aria-label="Project 1" data-i18n-label="work1Label">
+  <section class="stage work-section" id="story-web" aria-label="1991: the web" data-i18n-label="storyWebLabel">
     <div class="stage-pin">
       <div class="container">
         <article class="panel js-panel">
-          <h2 class="panel-title js-panel-title" data-i18n="work1Title">Project name 1</h2>
-          <p class="work-type" data-i18n="work1Type">AI agent</p>
-          <p class="panel-text" data-i18n="work1Text">
-            Placeholder project. Replace this line with what you built and for whom.
+          <h2 class="panel-title js-panel-title" data-i18n="storyWebTitle">Then the world went online.</h2>
+          <p class="panel-text" data-i18n="storyWebText">
+            The web began with a single website in 1991. Today, three-quarters of the world’s population is connected to the web. That one web page has grown into billions. At first, we read the web. By 2004, we were already writing it.
           </p>
         </article>
       </div>
     </div>
   </section>
-  <section class="stage work-section" aria-label="Project 2" data-i18n-label="work2Label">
+  <section class="stage work-section" id="story-power" aria-label="Today: artificial intelligence" data-i18n-label="storyPowerLabel">
     <div class="stage-pin">
       <div class="container">
         <article class="panel panel-right js-panel">
-          <h2 class="panel-title js-panel-title" data-i18n="work2Title">Project name 2</h2>
-          <p class="work-type" data-i18n="work2Type">Automation</p>
-          <p class="panel-text" data-i18n="work2Text">
-            Placeholder project. Replace this line with the problem it solved.
+          <p class="story-caption" data-i18n="storyPowerCaption">Full Power</p>
+          <h2 class="panel-title js-panel-title" data-i18n="storyPowerTitle">Now machines are responding.</h2>
+          <p class="panel-text" data-i18n="storyPowerText">
+            In just a few years, artificial intelligence has moved from research labs into everyone’s pockets. Hundreds of millions of people interact with it every week.
           </p>
         </article>
       </div>
     </div>
   </section>
-  <section class="stage work-section" aria-label="Project 3" data-i18n-label="work3Label">
+  <section class="stage work-section story-jobs" id="story-jobs" aria-label="2030: jobs" data-i18n-label="storyJobsLabel">
     <div class="stage-pin">
       <div class="container">
         <article class="panel js-panel">
-          <h2 class="panel-title js-panel-title" data-i18n="work3Title">Project name 3</h2>
-          <p class="work-type" data-i18n="work3Type">Web product</p>
-          <p class="panel-text" data-i18n="work3Text">
-            Placeholder project. Replace this line with the result it brought.
+          <h2 class="panel-title js-panel-title" data-i18n="storyJobsTitle">Some will be left in the dark. <em>Others—in the light.</em></h2>
+          <p class="panel-text" data-i18n="storyJobsText">
+            By 2030, artificial intelligence will transform roughly one in five jobs. What matters is who flips the switch first.
+          </p>
+          <p class="story-figure" data-i18n="storyJobsFigure">170 million new jobs.</p>
+          <p class="panel-text story-figure-text" data-i18n="storyJobsFigureText">
+            …and 92 million will disappear. Those who adapt won’t just survive these changes. They’ll become their leaders.
           </p>
         </article>
       </div>
@@ -314,19 +316,20 @@
   <div class="stage-pin">
     <div class="container">
       <div class="panel js-panel">
-        <h2 class="panel-title js-panel-title" data-i18n="servicesTitle">Think. Build. Launch.</h2>
+        <p class="story-caption" data-i18n="storyNextCaption">The next decade</p>
+        <h2 class="panel-title js-panel-title" data-i18n="storyNextTitle">The next ten years won’t wait.</h2>
         <dl class="services-list">
-          <div class="services-item js-service-item" data-service="think">
-            <dt class="services-name" data-i18n="thinkName">Think</dt>
-            <dd class="services-text" data-i18n="thinkText">We find where AI actually saves you time.</dd>
+          <div class="services-item">
+            <dt class="services-name" data-i18n="storyNowName">Now</dt>
+            <dd class="services-text" data-i18n="storyNowText">Find the work AI can take off your plate this month.</dd>
           </div>
-          <div class="services-item js-service-item" data-service="build">
-            <dt class="services-name" data-i18n="buildName">Build</dt>
-            <dd class="services-text" data-i18n="buildText">Agents, automations and websites, made to fit.</dd>
+          <div class="services-item">
+            <dt class="services-name" >2030</dt>
+            <dd class="services-text" data-i18n="story2030Text">Early movers set the pace. Everyone else catches up.</dd>
           </div>
-          <div class="services-item js-service-item" data-service="launch">
-            <dt class="services-name" data-i18n="launchName">Launch</dt>
-            <dd class="services-text" data-i18n="launchText">We connect it to your tools and switch it on.</dd>
+          <div class="services-item">
+            <dt class="services-name" >2036</dt>
+            <dd class="services-text" data-i18n="story2036Text">AI is simply how business runs. Be the one who built it in early.</dd>
           </div>
         </dl>
       </div>

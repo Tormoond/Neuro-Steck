@@ -4,9 +4,10 @@
   padding: 0 16px;
 }
 
+/* великі телефони й маленькі планшети: на всю ширину, але рядки не задовгі */
 @media (min-width: 375px) {
   .container {
-    max-width: 375px;
+    max-width: 600px;
   }
 }
 
@@ -14,6 +15,12 @@
   .container {
     max-width: 768px;
     padding: 0 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    max-width: 900px;
   }
 }
 

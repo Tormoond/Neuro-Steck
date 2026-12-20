@@ -41,16 +41,16 @@
 .header-actions {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 6px; /* найвужчі телефони: шапка має вміститися цілком */
 }
 
 /* Перемикач «Intro»: золотий, поки подорож увімкнена */
 .intro-switch {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   height: 48px;
-  padding: 0 14px;
+  padding: 0 10px;
   border-radius: 8px;
   background-color: var(--nav-color);
   color: var(--text);
@@ -104,8 +104,8 @@
 }
 
 .header-logo {
-  padding: 8px 0;
-  font-size: 24px;
+  padding: 11px 0;
+  font-size: 20px;
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: -0.02em;
@@ -219,6 +219,28 @@
   }
 }
 
+/* ниточка схоплюється: спалах, провал, рівне світло */
+@keyframes lantern-on {
+  0% {
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.9;
+    filter: drop-shadow(0 0 12px rgb(255 196 94 / 1)) brightness(1.35);
+  }
+
+  26% {
+    opacity: 0.25;
+    filter: drop-shadow(0 0 2px rgb(255 176 64 / 0.3));
+  }
+
+  48% {
+    opacity: 1;
+    filter: drop-shadow(0 0 13px rgb(255 196 94 / 1)) brightness(1.25);
+  }
+}
+
 @keyframes logo-spark {
   0% {
     opacity: 1;
@@ -255,6 +277,22 @@
 
 .header-menu-icon {
   fill: currentColor;
+}
+
+@media (min-width: 360px) {
+  .header-logo {
+    padding: 8px 0;
+    font-size: 24px;
+  }
+
+  .header-actions {
+    gap: 10px;
+  }
+
+  .intro-switch {
+    gap: 10px;
+    padding: 0 14px;
+  }
 }
 
 .mobile-menu {
@@ -323,7 +361,7 @@
 
 @media (min-width: 768px) {
   .header {
-    padding: 36px 48px;
+    padding: 36px 24px;
     transition: padding 400ms var(--ease-out);
   }
 
@@ -338,16 +376,11 @@
   }
 
   .header-actions {
-    gap: 12px;
+    gap: 8px;
   }
 
   .intro-switch {
     height: 52px;
-    padding: 0 20px;
-  }
-
-  .header-logo {
-    font-size: 28px;
   }
 
   .header-menu-btn,
@@ -373,9 +406,9 @@
   .nav-row {
     display: flex;
     align-items: center;
-    gap: 34px;
+    gap: 22px;
     height: 52px;
-    padding: 0 28px;
+    padding: 0 18px;
   }
 
   .nav-trigger {
@@ -399,8 +432,7 @@
   .nav-language {
     position: relative;
     height: 100%;
-    margin-left: -6px;
-    padding-left: 28px;
+    padding-left: 20px;
   }
 
   .nav-language::before {
@@ -413,6 +445,11 @@
     background-color: var(--line);
   }
 
+  /* щоб легко влучити пальцем */
+  .nav-language .nav-trigger {
+    min-width: 44px;
+  }
+
   .nav-lang-current {
     width: 22px;
     text-align: center;
@@ -422,7 +459,7 @@
   .nav-strip {
     position: absolute;
     top: calc(100% + 1px);
-    left: 7px;
+    left: -1px;
     z-index: 1;
     width: 64px;
     height: 0;
@@ -540,6 +577,46 @@
     transition: height 500ms var(--ease-out);
   }
 
+  /* Жива крива навпроти пункту, на який навели (js/nav-pulse.js) */
+  .nav-pulse {
+    position: absolute;
+    top: 4px;
+    right: 22px;
+    width: 112px;
+    height: 32px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms ease;
+  }
+
+  .nav-pulse.is-on {
+    opacity: 1;
+  }
+
+  /* Лампочка в кінці кривої: її не видно, доки пульс не завершиться */
+  .nav-lantern {
+    position: absolute;
+    top: 3px;
+    right: 0;
+    width: 32px;
+    height: 32px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+
+  .nav-lantern.is-lit {
+    opacity: 1;
+    filter: drop-shadow(0 0 7px rgb(255 176 64 / 0.75));
+    animation: lantern-on 520ms linear;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-lantern.is-lit {
+      animation: none;
+    }
+  }
+
   .nav-submenu {
     position: absolute;
     top: 0;
@@ -555,6 +632,7 @@
   }
 
   .nav-submenu li {
+    position: relative;
     opacity: 0;
     transform: translateY(-10px);
     transition:
@@ -634,5 +712,39 @@
   .is-nav-open .stage-pin > .container {
     opacity: 0.45;
     filter: blur(7px);
+  }
+}
+
+/* від широкого планшета в шапці вже є місце для більших відступів */
+@media (min-width: 1024px) {
+  .header {
+    padding-right: 48px;
+    padding-left: 48px;
+  }
+
+  .header-logo {
+    font-size: 28px;
+  }
+
+  .header-actions {
+    gap: 12px;
+  }
+
+  .intro-switch {
+    padding: 0 20px;
+  }
+
+  .nav-row {
+    gap: 34px;
+    padding: 0 28px;
+  }
+
+  .nav-language {
+    margin-left: -6px;
+    padding-left: 28px;
+  }
+
+  .nav-strip {
+    left: 7px;
   }
 }

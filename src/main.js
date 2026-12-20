@@ -9,6 +9,7 @@ import './js/language';
 // Navigation
 import './js/logo-sparks';
 import './js/nav-dropdown';
+import './js/nav-pulse';
 import './js/service-highlight';
 import './js/open-close-mobile-menu';
 
@@ -16,7 +17,11 @@ import './js/open-close-mobile-menu';
 import './js/intro-toggle';
 import './js/site-reveal';
 import './js/site-parallax';
+import './js/site-assembly';
 import './js/leads-estimate';
+import './js/work-carousel';
+import './js/work-case';
+import './js/site-reviews';
 import './js/run-button';
 
 // Smooth wheel scrolling and section links

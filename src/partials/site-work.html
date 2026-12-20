@@ -1,33 +1,188 @@
-<section class="site-section site-work" id="site-work">
-  <div class="container">
-    <p class="site-eyebrow reveal js-reveal" data-i18n="navWork">Work</p>
-    <h2 class="site-title reveal js-reveal" data-i18n="siteWorkTitle">Selected projects</h2>
-    <ul class="site-work-list">
-      <!-- Замість візерунка в .site-project-visual можна вставити скріншот роботи -->
-      <li class="site-project reveal js-reveal" data-parallax="0" data-parallax-from="1280">
-        <div class="site-project-visual site-project-visual-1" aria-hidden="true" data-parallax-progress></div>
-        <p class="site-project-type" data-i18n="work1Type">AI agent</p>
-        <h3 class="site-project-title" data-i18n="work1Title">Project name 1</h3>
-        <p class="site-project-text" data-i18n="work1Text">
-          Placeholder project. Replace this line with what you built and for whom.
-        </p>
-      </li>
-      <li class="site-project reveal js-reveal" data-parallax="0.07" data-parallax-from="1280">
-        <div class="site-project-visual site-project-visual-2" aria-hidden="true" data-parallax-progress></div>
-        <p class="site-project-type" data-i18n="work2Type">Automation</p>
-        <h3 class="site-project-title" data-i18n="work2Title">Project name 2</h3>
-        <p class="site-project-text" data-i18n="work2Text">
-          Placeholder project. Replace this line with the problem it solved.
-        </p>
-      </li>
-      <li class="site-project reveal js-reveal" data-parallax="0.14" data-parallax-from="1280">
-        <div class="site-project-visual site-project-visual-3" aria-hidden="true" data-parallax-progress></div>
-        <p class="site-project-type" data-i18n="work3Type">Web product</p>
-        <h3 class="site-project-title" data-i18n="work3Title">Project name 3</h3>
-        <p class="site-project-text" data-i18n="work3Text">
-          Placeholder project. Replace this line with the result it brought.
-        </p>
-      </li>
-    </ul>
+<!-- Роботи: вікна стоять у 3D-просторі, прокрутка веде камеру від одного до іншого (js/work-carousel.js).
+     Щоб додати проєкт, скопіюйте <li> і покладіть скріншот 830×479 у img/work.
+     data-quote і data-sections — тексти для перегляду проєкту (js/work-case.js) -->
+<section class="site-work" id="site-work">
+  <div class="work-carousel js-work">
+    <div class="work-pin">
+      <div class="container work-head">
+        <div>
+          <p class="site-eyebrow reveal js-reveal" data-i18n="navWork">Work</p>
+          <h2 class="site-title reveal js-reveal" data-i18n="siteWorkTitle">Selected projects</h2>
+        </div>
+        <p class="work-counter" aria-hidden="true"><span class="js-work-current">01</span> / 08</p>
+      </div>
+      <div class="work-stage js-work-stage">
+        <ul class="work-world js-work-world">
+          <li
+            class="work-window js-work-window"
+            data-command="open chego"
+            data-quote="A brand that is inspired by forms creates by nature."
+            data-sections="Home|Shop|About|Events|Contacts"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/chego</p>
+            <img class="work-window-image" src="./img/work/chego.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">Chego</h3>
+                <p class="work-window-type" data-i18n="project1Type">Jewelry online store</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> Chego</span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open mimino"
+            data-quote="Whether you’re in the mood for a hearty breakfast, a light lunch, or a romantic dinner, our menu has something for everyone."
+            data-sections="Home|Hotel|Restaurant|Book a room|Book a table"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/mimino</p>
+            <img class="work-window-image" src="./img/work/mimino.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">Mimino</h3>
+                <p class="work-window-type" data-i18n="project2Type">Restaurant and hotel complex</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> Mimino</span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open powerpulse"
+            data-quote="Transforming your body shape with Power Pulse"
+            data-sections="Sign up|Sign in|350+ video tutorials"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/powerpulse</p>
+            <img class="work-window-image" src="./img/work/powerpulse.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">PowerPulse</h3>
+                <p class="work-window-type" data-i18n="project3Type">Fitness app</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> PowerPulse</span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open fruitbox"
+            data-quote="Fresh harvest box is your one-stop place for a delicious fruit basket"
+            data-sections="How it works|Fruits|Reviews|Order"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/fruitbox</p>
+            <img class="work-window-image" src="./img/work/fruitbox.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">Fruitbox</h3>
+                <p class="work-window-type" data-i18n="project4Type">Fruit baskets to order</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> Fruitbox</span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open embroidery"
+            data-quote="Reviving the traditional Ukrainian artistry in every stitch."
+            data-sections="About us|Our collection|Customer order|Testimonials"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/embroidery</p>
+            <img class="work-window-image" src="./img/work/embroidery.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title" data-i18n="project5Title">Embroidery</h3>
+                <p class="work-window-type" data-i18n="project5Type">Handmade Ukrainian embroidery</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> <span data-i18n="project5Title">Embroidery</span></span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open wallet"
+            data-quote="Manage your finances masterfully!"
+            data-sections="Expense log|Your balance|Sign up|Sign in"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/wallet</p>
+            <img class="work-window-image" src="./img/work/wallet.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">Wallet</h3>
+                <p class="work-window-type" data-i18n="project6Type">Personal finance app</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> Wallet</span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open green-harvest"
+            data-quote="Organic vegetables to your diet today!"
+            data-sections="How it works|Vegetables|Reviews|Shop now"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/green-harvest</p>
+            <img class="work-window-image" src="./img/work/green-harvest.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">Green.Harvest</h3>
+                <p class="work-window-type" data-i18n="project7Type">Vegetable baskets with delivery</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> Green.Harvest</span>
+            </button>
+          </li>
+          <li
+            class="work-window js-work-window"
+            data-command="open english-excellence"
+            data-quote="Discover the joy of learning English with us!"
+            data-sections="About us|Our lessons|Teachers|Reviews|Contact us"
+          >
+            <p class="work-window-bar" aria-hidden="true"><span class="work-window-dots"></span>~/english-excellence</p>
+            <img class="work-window-image" src="./img/work/english-excellence.webp" alt="" width="830" height="479" loading="lazy" draggable="false" />
+            <div class="work-window-foot">
+              <p class="work-window-command" aria-hidden="true">
+                <span class="work-window-prompt">❯</span> <span class="js-work-command"></span><span class="work-window-cursor js-work-cursor"></span>
+              </p>
+              <div class="js-work-result">
+                <h3 class="work-window-title">English Excellence</h3>
+                <p class="work-window-type" data-i18n="project8Type">English language lessons</p>
+              </div>
+            </div>
+            <button class="work-window-open js-work-open" type="button" aria-haspopup="dialog">
+              <span class="visually-hidden"><span data-i18n="caseOpen">Open project</span> English Excellence</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
   </div>
 </section>

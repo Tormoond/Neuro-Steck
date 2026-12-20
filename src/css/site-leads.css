@@ -11,10 +11,10 @@
 
 .site-leads-text {
   max-width: 32em;
-  margin-top: 20px;
+  margin: 20px auto 0;
   color: var(--text);
   font-size: 18px;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 /* телефон: лампи й сума над повзунками, щоб палець їх не закривав */
@@ -63,9 +63,11 @@
   column-gap: 16px;
 }
 
+/* підписи лишаються по краях своєї шкали */
 .leads-label {
   color: var(--text);
   font-size: 16px;
+  text-align: left;
 }
 
 .leads-value {
@@ -141,6 +143,7 @@
 .site-leads-result {
   display: flex;
   flex-direction: column;
+  align-items: center;
   grid-area: result;
   container-type: inline-size;
   font-family: var(--font-serif);
@@ -176,18 +179,23 @@
 
 .site-leads-how {
   max-width: 34em;
-  margin-top: 48px;
+  margin: 48px auto 0;
   color: var(--text);
   font-size: 18px;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 @media (min-width: 768px) {
   .site-leads-tool {
-    grid-template-areas: 'field field' 'result action' 'controls controls';
-    grid-template-columns: minmax(0, 1fr) auto;
     gap: 32px;
     margin-top: 48px;
+  }
+
+  .site-leads-controls,
+  .site-leads-action {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
   }
 
   .site-leads-field {
@@ -204,10 +212,6 @@
 
   .site-leads-sum {
     --sum-size: 80px;
-  }
-
-  .site-leads-action {
-    align-self: end;
   }
 }
 
@@ -226,6 +230,7 @@
 
   .site-leads-text {
     margin: 0 0 8px;
+    text-wrap: pretty;
   }
 
   .site-leads-tool {
@@ -249,13 +254,24 @@
     padding: 8px 0 0 40px;
   }
 
+  .site-leads-result {
+    align-items: normal;
+  }
+
   .site-leads-sum {
     --sum-size: 96px;
+  }
+
+  .site-leads-controls,
+  .site-leads-action {
+    max-width: none;
+    margin: 0;
   }
 
   .site-leads-action {
     display: flex;
     align-items: center;
+    align-self: end;
     gap: 24px;
     padding-bottom: 14px;
   }
@@ -270,7 +286,8 @@
   }
 
   .site-leads-how {
-    margin-top: 72px;
+    margin: 72px 0 0;
+    text-wrap: pretty;
   }
 }
 

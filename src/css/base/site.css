@@ -5,8 +5,18 @@
 }
 
 .site-section {
-  padding: 96px 0;
+  --section-space: 96px;
+
+  padding: var(--section-space) 0;
   background-color: var(--background);
+}
+
+/* Спершу телефон і планшет: усе по центру, рисочки — з обох боків підпису */
+.site-section,
+.site-hero,
+.review-head,
+.work-head {
+  text-align: center;
 }
 
 .site-eyebrow {
@@ -20,7 +30,8 @@
   text-transform: uppercase;
 }
 
-.site-eyebrow::before {
+.site-eyebrow::before,
+.site-eyebrow::after {
   content: '';
   width: 28px;
   height: 1px;
@@ -28,10 +39,12 @@
 }
 
 .site-title {
+  --title-size: 40px;
+
   max-width: 14em;
-  margin-top: 16px;
+  margin: 16px auto 0;
   font-family: var(--font-serif);
-  font-size: 40px;
+  font-size: var(--title-size);
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -109,11 +122,11 @@
 
 @media (min-width: 768px) {
   .site-section {
-    padding: 140px 0;
+    --section-space: 140px;
   }
 
   .site-title {
-    font-size: 64px;
+    --title-size: 64px;
   }
 
   /* Поки меню в шапці відкрите, сайт розмитий, як і 3D-сцена */
@@ -126,5 +139,35 @@
   .is-nav-open .site > * {
     opacity: 0.45;
     filter: blur(7px);
+  }
+}
+
+/* Десктоп: текст ліворуч, рисочка лише перед підписом */
+@media (min-width: 1280px) {
+  .site-section,
+  .site-hero,
+  .review-head,
+  .work-head {
+    text-align: start;
+  }
+
+  .site-title {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  .site-eyebrow::after {
+    content: none;
+  }
+}
+
+/* Телефон горизонтально: екран низький, відступи й заголовки менші */
+@media (max-height: 500px) {
+  .site-section {
+    --section-space: 88px;
+  }
+
+  .site-title {
+    --title-size: 44px;
   }
 }

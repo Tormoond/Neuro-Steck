@@ -4,6 +4,7 @@
 
 .site-about-inner {
   display: grid;
+  justify-items: center;
   gap: 48px;
 }
 
@@ -31,32 +32,27 @@
 
 .site-about-text {
   max-width: 30em;
-  margin-top: 24px;
+  margin: 24px auto 0;
   color: var(--text);
   font-size: 18px;
+  text-wrap: balance;
 }
 
-/* планшет: фото й текст поруч */
-@media (min-width: 768px) {
-  .site-about-inner {
-    grid-template-columns: minmax(0, 300px) 1fr;
-    align-items: center;
-    gap: 48px;
-  }
-
-  .site-about-photo {
-    width: min(100%, 538px);
-  }
-}
-
+/* десктоп: фото ліворуч, текст праворуч */
 @media (min-width: 1280px) {
   .site-about-inner {
+    justify-items: normal;
     grid-template-columns: minmax(0, 440px) 1fr;
     align-items: center;
     gap: 96px;
   }
 
+  .site-about-photo {
+    width: min(100%, 538px);
+  }
+
   .site-about-text {
+    margin: 24px 0 0;
     font-size: 21px;
   }
 }

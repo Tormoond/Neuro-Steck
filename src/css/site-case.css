@@ -1,0 +1,370 @@
+/* Перегляд проєкту поверх сайту. Політ камери рахує js/work-case.js, тут — вигляд карток.
+   Клас is-flat (менше руху або дуже низький екран): ті самі картки звичайним списком. */
+.case {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--main);
+  cursor: pointer;
+}
+
+.case::backdrop {
+  background: none;
+}
+
+.case-shade,
+.case-dust,
+.case-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* екран темнішає */
+.case-shade,
+.case-dust {
+  opacity: 0;
+  transition: opacity 520ms ease;
+}
+
+.case-shade {
+  background: radial-gradient(ellipse 75% 70% at 50% 42%, #1b130a, #0e0a07 55%, var(--background));
+}
+
+.case-dust {
+  pointer-events: none;
+}
+
+.case.is-open .case-shade,
+.case.is-open .case-dust {
+  opacity: 1;
+}
+
+.case-stage {
+  overflow: hidden;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+}
+
+.case-world {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* --- Картки --- */
+.case-card {
+  position: absolute;
+  container-type: inline-size;
+  opacity: 0.22; /* не у фокусі: видно, але не заважає */
+  transition: opacity var(--flight, 900ms) cubic-bezier(0.62, 0, 0.16, 1);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.case-card.is-current {
+  opacity: 1;
+}
+
+.case.is-over .case-card {
+  opacity: 0.85;
+}
+
+.case.is-over .case-card:hover {
+  opacity: 1;
+  transition-duration: 250ms;
+}
+
+.case.is-closing .case-card:not(.is-current) {
+  opacity: 0;
+  transition-duration: 200ms;
+}
+
+.case-card .work-window {
+  width: 100%;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.55);
+}
+
+/* напис угорі, текст унизу */
+.case-card-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border: 1px solid rgb(var(--accent-rgb) / 0.3);
+  border-radius: 20px;
+  background: linear-gradient(155deg, #2c1f10, #1c140b 55%, #130e08);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
+}
+
+.case-label {
+  margin: 7cqw 7cqw 0;
+  color: var(--accent);
+  font-size: clamp(16px, 2.2cqw, 20px);
+  line-height: 1.3;
+}
+
+.case-quote,
+.case-sections {
+  margin: 4cqw 7cqw 12cqw;
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 9cqw, 84px);
+  line-height: 1.08;
+}
+
+.case-quote.is-long {
+  font-size: clamp(30px, 6.6cqw, 60px);
+}
+
+.case-sections {
+  font-size: clamp(32px, 7.8cqw, 72px);
+  line-height: 1.2;
+}
+
+/* слово чи рядок піднімається з-за краю */
+.case-rise {
+  display: inline-block;
+  overflow: hidden;
+  overflow: clip;
+  margin-bottom: -0.14em;
+  padding-bottom: 0.14em;
+  vertical-align: top;
+}
+
+.case-sections .case-rise {
+  display: block;
+}
+
+.case-rise > span {
+  display: inline-block;
+  transform: translateY(115%);
+}
+
+.is-read .case-rise > span {
+  transform: none;
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--order) * 45ms);
+}
+
+/* скільки ще камера стоятиме біля картки */
+.case-line {
+  position: absolute;
+  right: 7cqw;
+  bottom: 7cqw;
+  left: 7cqw;
+  height: 2px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* --- Фінал: усі картки здалеку й назва проєкту --- */
+.case-end {
+  position: absolute;
+  right: 24px;
+  bottom: 72px;
+  left: max(24px, 50vw - 600px);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 300ms ease,
+    visibility 0s 300ms;
+  cursor: auto;
+}
+
+.is-over .case-end {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 400ms ease;
+}
+
+.case-title {
+  font-family: var(--font-serif);
+  font-size: clamp(44px, 7.2vw, 104px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.case-type {
+  margin-top: 14px;
+  color: var(--text);
+  font-size: clamp(18px, 1.6vw, 22px);
+}
+
+.case-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.case-actions .btn {
+  flex: 1;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.case-actions .btn-secondary {
+  color: var(--main);
+}
+
+/* --- Кнопки --- */
+.case-close {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background-color: var(--background);
+  color: var(--main);
+  opacity: 0;
+  transition:
+    opacity 300ms ease,
+    border-color 250ms ease;
+  place-items: center;
+}
+
+.case-close:hover {
+  border-color: var(--accent);
+}
+
+.case-steps {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  display: flex;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 300ms ease;
+}
+
+.case.is-open .case-close,
+.case.is-open .case-steps {
+  opacity: 1;
+}
+
+.case-step {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+
+.case-step::before {
+  content: '';
+  width: 24px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: rgb(var(--accent-rgb) / 0.3);
+  transition: background-color 250ms ease;
+}
+
+.case-step:hover::before {
+  background-color: rgb(var(--accent-rgb) / 0.65);
+}
+
+.case-step[aria-current]::before {
+  background-color: var(--accent);
+}
+
+.case-step:focus-visible {
+  outline-offset: -6px;
+}
+
+@media (min-width: 768px) {
+  .case-end {
+    right: auto;
+    bottom: 84px;
+  }
+
+  .case-close {
+    top: 20px;
+    right: 20px;
+  }
+
+  .case-actions {
+    margin-top: 28px;
+  }
+
+  .case-actions .btn {
+    flex: initial;
+    padding: 0 30px;
+    white-space: normal;
+  }
+}
+
+/* --- Без польотів --- */
+.case.is-flat {
+  overflow-y: auto;
+  cursor: auto;
+}
+
+.is-flat .case-shade {
+  position: fixed;
+}
+
+.is-flat .case-dust,
+.is-flat .case-steps,
+.is-flat .case-line {
+  display: none;
+}
+
+.is-flat .case-stage,
+.is-flat .case-world,
+.is-flat .case-card,
+.is-flat .case-end {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+}
+
+.is-flat .case-stage {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 84px 16px 0;
+  touch-action: auto;
+  user-select: auto;
+}
+
+.is-flat .case-world {
+  display: grid;
+  gap: 24px;
+}
+
+.case.is-flat .case-card {
+  opacity: 1;
+}
+
+.is-flat .case-quote,
+.is-flat .case-sections {
+  margin: 36px 7cqw;
+}
+
+.is-flat .case-rise > span {
+  transform: none;
+}
+
+.is-flat .case-end {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 16px 56px;
+  visibility: visible;
+  opacity: 1;
+}

@@ -9,6 +9,8 @@ const MIN_TURN = 24; // менший рух колеса чи тачпада —
 const GESTURE_GAP = 150; // пауза, після якої рух колеса вважаємо новим, мс
 const REST = 900; // стільки після зупинки гасимо інерцію тачпада, мс
 const EASE_RATE = 9; // що більше, то швидше сторінка доганяє колесо
+const SNAP_RATE = 4.5; // те саме, коли їдемо до зупинки в секції (карусель робіт)
+const SNAP_GAP = 450; // після такої паузи рахуємо прокручене наново, мс
 const LINE_HEIGHT = 40; // крок «рядка», якщо мишка рахує рядками, px
 
 const rootRef = document.documentElement;
@@ -17,6 +19,9 @@ const hasWheel = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
 let target = 0;
 let position = 0; // власна позиція: браузер округлює scrollY, і без неї рух міг не завершитись
+let raw = 0; // скільки накрутили насправді; target може бути далі — на зупинці
+let rate = EASE_RATE;
+let snapWheel = null;
 let frame = 0;
 let last = 0;
 let turned = 0; // скільки накрутили колесом за цей рух
@@ -47,7 +52,7 @@ const step = now => {
       glide = null;
     }
   } else {
-    position += (target - position) * (1 - Math.exp(-dt * EASE_RATE));
+    position += (target - position) * (1 - Math.exp(-dt * rate));
     if (Math.abs(target - position) < 0.5) position = target;
   }
   window.scrollTo({ top: position, behavior: 'instant' });
@@ -95,6 +100,12 @@ const stepTo = (stops, direction) => {
   if (glide) glide.isStep = true;
 };
 
+// Секція може сама вирішувати, де зупинитись: callback(накручено, напрямок, scrollY) повертає
+// { y, raw } — куди їхати й звідки рахувати далі — або null, якщо прокрутка звичайна
+export const setWheelSnap = callback => {
+  snapWheel = callback;
+};
+
 const onWheel = event => {
   if (event.ctrlKey || event.defaultPrevented) return; // масштабування сторінки
   // екран завантаження або відкрите меню — сторінка стоїть
@@ -123,15 +134,23 @@ const onWheel = event => {
     return;
   }
 
+  // той самий рух на зупинці: накручене не губимо (тачпад шле багато дрібних кроків)
+  const isFresh = Boolean(glide) || gap > SNAP_GAP || Math.abs(raw - scrollY) > window.innerHeight;
   if (!frame || glide) {
     glide = null;
     target = scrollY;
     position = target;
   }
-  target = clamp(target + delta);
+  if (isFresh) raw = target;
+  raw = clamp(raw + delta);
+  const snapped = snapWheel?.(raw, direction, scrollY);
+  if (snapped) raw = snapped.raw;
+  target = snapped ? clamp(snapped.y) : raw;
+  rate = snapped ? SNAP_RATE : EASE_RATE;
   // знизу догори: спершу зупиняємось на початку сайту, у подорож веде вже наступний рух
   if (target < siteTop + 1) {
     target = siteTop + 1;
+    raw = target;
     arrivedAt = now;
   }
   run();

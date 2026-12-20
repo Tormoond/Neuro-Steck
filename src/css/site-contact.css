@@ -5,6 +5,11 @@
   text-align: center;
 }
 
+/* текст тут по центру й на десктопі, тож друга рисочка лишається */
+.site-contact .site-eyebrow::after {
+  content: '';
+}
+
 /* світло з-під низу, як від увімкненої лампи */
 .site-contact-glow {
   position: absolute;
@@ -44,6 +49,7 @@
   margin: 24px 0 36px;
   color: var(--text);
   font-size: 18px;
+  text-wrap: balance;
 }
 
 .site-footer {
@@ -56,10 +62,11 @@
 
 .site-footer-inner {
   display: flex;
-  flex-wrap: wrap;
+  flex-flow: column wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
+  text-align: center;
 }
 
 .site-footer-logo {
@@ -69,6 +76,12 @@
 }
 
 @media (min-width: 768px) {
+  .site-footer-inner {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: start;
+  }
+
   .site-contact-title {
     font-size: 96px;
   }

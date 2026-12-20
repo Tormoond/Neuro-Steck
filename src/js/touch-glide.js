@@ -40,7 +40,7 @@ if (stageRefs.length && !isStatic) {
     const screens = Math.abs(target - y) / window.innerHeight;
     position.y = y;
     glide = gsap.to(position, {
-      y: target,
+      y: target + 1, // +1px, як і колесо: екран позаду вже точно не видно
       // довгий політ крізь лампу — близько 4 с, сусідній розділ — до 2 с
       duration: gsap.utils.clamp(0.6, 4.2, 0.5 + screens * 1.25),
       ease: 'sine.inOut',

@@ -33,7 +33,7 @@
 }
 
 .site-service-name {
-  margin-top: 40px;
+  margin-top: 16px;
   font-family: var(--font-serif);
   font-size: 32px;
   font-weight: 400;
@@ -43,6 +43,7 @@
   margin-top: 10px;
   color: var(--text);
   font-size: 17px;
+  text-wrap: balance; /* без самотнього слова в останньому рядку */
 }
 
 /* наведення: картка не рухається, а «вмикається» — зверху розгоряється тепле світло */

@@ -1,111 +1,280 @@
+/* Роботи. Клас is-3d ставить js/work-carousel.js: секція зупиняється на екрані, а прокрутка
+   веде камеру між вікнами. Без нього (менше руху, дуже низький екран) — звичайна сітка. */
 .site-work {
+  border-top: 1px solid var(--line);
+  background-color: var(--background);
+}
+
+.work-pin {
+  padding: 96px 0;
+}
+
+/* заголовок і лічильник по центру над вікном */
+.work-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.work-head .site-title {
+  font-size: clamp(34px, 10.4vw, 48px);
+}
+
+.work-world {
+  display: grid;
+  gap: 32px;
+  width: 100%;
+  max-width: 1280px;
+  margin: 40px auto 0;
+  padding: 0 16px;
+}
+
+.work-window {
+  position: relative;
+  container-type: inline-size; /* вигляд підпису залежить від ширини вікна, а не екрана */
+  overflow: hidden;
+  border: 1px solid rgb(var(--accent-rgb) / 0.2);
+  border-radius: 16px;
+  background-color: #110d08;
+}
+
+/* усе вікно — кнопка, що відкриває проєкт (js/work-case.js) */
+.work-window-open {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.work-window-open:focus-visible {
+  outline-offset: -4px;
+}
+
+.work-window:hover {
+  border-color: rgb(var(--accent-rgb) / 0.6);
+}
+
+.work-window-shade,
+.work-counter,
+.work-window-cursor {
+  display: none;
+}
+
+/* --- 3D-сцена --- */
+.is-3d {
+  height: calc(100vh + var(--work-scroll, 0px));
+  height: calc(100svh + var(--work-scroll, 0px)); /* довжина прокрутки через усі роботи */
+}
+
+.is-3d .work-pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100svh;
+  padding: 88px 0 0;
+}
+
+.is-3d .work-counter {
+  display: block;
+  padding-bottom: 6px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.work-counter span {
+  color: var(--accent);
+}
+
+.is-3d .work-window-cursor {
+  display: inline-block;
+}
+
+.is-3d .work-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  overflow: clip; /* фокус із клавіатури не зсуває сцену */
+}
+
+/* тепле світло за вікном */
+.is-3d .work-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgb(242 165 58 / 0.16), rgb(217 104 26 / 0.06) 55%, transparent);
+}
+
+/* бічні краї сцени тонуть у фоні сторінки */
+.is-3d .work-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--background), transparent 6%, transparent 94%, var(--background));
+  pointer-events: none;
+}
+
+.is-3d .work-world {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.is-3d .work-window {
+  position: absolute;
+  width: var(--window-width, 560px);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.55);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* вікно не у фокусі — притінене */
+.is-3d .work-window-shade {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-color: var(--background);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.work-window-bar {
+  position: relative;
+  height: calc(36px * var(--k, 1));
+  padding: 0 calc(16px * var(--k, 1));
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: calc(13px * var(--k, 1));
+  line-height: calc(35px * var(--k, 1));
+  text-align: right;
+}
+
+.work-window-dots {
+  position: absolute;
+  top: calc(13px * var(--k, 1));
+  left: calc(16px * var(--k, 1));
+  width: calc(42px * var(--k, 1));
+  height: calc(10px * var(--k, 1));
+  background: radial-gradient(circle closest-side at 31% 50%, rgb(var(--accent-rgb) / 0.55) 90%, transparent) 0 0 / calc(16px * var(--k, 1)) 100%;
+}
+
+.work-window-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-color: var(--cards-color);
+  aspect-ratio: 830 / 479;
+}
+
+.work-window-foot {
+  height: calc(104px * var(--k, 1));
+  padding: calc(12px * var(--k, 1)) calc(20px * var(--k, 1)) 0;
   border-top: 1px solid var(--line);
 }
 
-.site-work-list {
-  display: grid;
-  gap: 48px;
-  margin-top: 48px;
+.work-window-command {
+  margin-bottom: calc(8px * var(--k, 1));
+  color: var(--main);
+  font-family: var(--font-mono);
+  font-size: calc(15px * var(--k, 1));
+  line-height: calc(22px * var(--k, 1));
+  white-space: nowrap;
 }
 
-/* Візерунки-заглушки замість скріншотів: золоті хвилі та сяйво */
-.site-project-visual {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  margin-bottom: 24px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background-color: var(--cards-color);
-  transition: transform 700ms var(--ease-out);
-}
-
-/* візерунок трохи більший за рамку й зсувається в ній під час прокрутки */
-.site-project-visual::before {
-  content: '';
-  position: absolute;
-  inset: -14% 0;
-  transform: translateY(calc(var(--progress, 0) * 11%));
-}
-
-.site-project-visual-1::before {
-  background-image:
-    radial-gradient(circle at 30% 60%, rgb(242 165 58 / 0.55), transparent 45%),
-    repeating-radial-gradient(circle at 30% 60%, transparent 0 18px, rgb(var(--accent-rgb) / 0.14) 19px 20px);
-}
-
-.site-project-visual-2::before {
-  background-image:
-    radial-gradient(circle at 75% 30%, rgb(217 104 26 / 0.6), transparent 50%),
-    repeating-linear-gradient(115deg, transparent 0 22px, rgb(var(--accent-rgb) / 0.12) 23px 24px);
-}
-
-.site-project-visual-3::before {
-  background-image:
-    radial-gradient(ellipse at 50% 110%, rgb(255 233 184 / 0.45), transparent 55%),
-    repeating-linear-gradient(0deg, transparent 0 26px, rgb(var(--accent-rgb) / 0.1) 27px 28px),
-    repeating-linear-gradient(90deg, transparent 0 26px, rgb(var(--accent-rgb) / 0.1) 27px 28px);
-}
-
-.site-project-type {
+.work-window-prompt {
   color: var(--accent);
-  font-size: 15px;
-  font-weight: 600;
 }
 
-.site-project-title {
-  margin-top: 6px;
+.work-window-cursor {
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 2px;
+  border-radius: 1px;
+  background-color: var(--accent);
+  vertical-align: -0.2em;
+}
+
+.work-window-title {
   font-family: var(--font-serif);
-  font-size: 30px;
+  font-size: calc(24px * var(--k, 1));
   font-weight: 400;
-  line-height: 1.15;
+  line-height: 1.1;
 }
 
-.site-project-text {
-  margin-top: 10px;
+.work-window-type {
+  margin-top: calc(4px * var(--k, 1));
   color: var(--text);
-  font-size: 17px;
+  font-size: calc(15px * var(--k, 1));
+  line-height: 1.3;
 }
 
-@media (hover: hover) {
-  .site-project:hover .site-project-visual {
-    transform: scale(1.02);
-  }
-}
-
-/* планшет: кожен проєкт — рядок, картинка ліворуч, текст праворуч */
-@media (min-width: 768px) and (max-width: 1279px) {
-  .site-work-list {
-    gap: 40px;
-    margin-top: 56px;
+/* ширше вікно: команда ліворуч, назва й опис праворуч */
+@container (min-width: 520px) {
+  .work-window-bar {
+    text-align: center;
   }
 
-  .site-project {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto 1fr;
-    column-gap: 32px;
-    align-content: center;
+  .work-window-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(24px * var(--k, 1));
+    height: calc(92px * var(--k, 1));
+    padding: 0 calc(28px * var(--k, 1));
+    text-align: right;
   }
 
-  .site-project-visual {
-    grid-row: 1 / 4;
+  .work-window-command {
     margin-bottom: 0;
+    font-size: calc(17px * var(--k, 1));
   }
 
-  .site-project-type {
-    align-self: end;
+  .work-window-title {
+    font-size: calc(28px * var(--k, 1));
+  }
+
+  .work-window-type {
+    font-size: calc(16px * var(--k, 1));
   }
 }
 
+@media (min-width: 768px) {
+  .work-head .site-title {
+    font-size: var(--title-size);
+  }
+
+  .work-world {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 0 32px;
+  }
+
+  .is-3d .work-pin {
+    padding-top: 108px;
+  }
+}
+
+/* десктоп: лічильник праворуч від заголовка */
 @media (min-width: 1280px) {
-  .site-work-list {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 32px;
-    margin-top: 64px;
+  .work-head {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 24px;
   }
-}
 
-.is-parallax-live .site-project-visual::before {
-  will-change: transform;
+  .work-world {
+    padding: 0 40px;
+  }
 }

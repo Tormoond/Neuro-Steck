@@ -1,0 +1,38 @@
+<!-- Перегляд проєкту: відкривається кліком на вікно в «Роботах» (js/work-case.js).
+     Тексти карток беруться з data-quote і data-sections того самого вікна -->
+<dialog class="case js-case" aria-labelledby="case-title">
+  <div class="case-shade" aria-hidden="true"></div>
+  <canvas class="case-dust js-case-dust" aria-hidden="true"></canvas>
+  <div class="case-stage js-case-stage">
+    <div class="case-world js-case-world">
+      <div class="case-card js-case-card js-case-shot"></div>
+      <div class="case-card case-card-text js-case-card">
+        <p class="case-label" data-i18n="caseQuote">From the home page</p>
+        <p class="case-quote js-case-quote" lang="en"></p>
+        <span class="case-line js-case-line" aria-hidden="true"></span>
+      </div>
+      <div class="case-card case-card-text js-case-card">
+        <p class="case-label" data-i18n="caseSections">On the site</p>
+        <ul class="case-sections js-case-sections" lang="en"></ul>
+        <span class="case-line js-case-line" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+  <div class="case-end js-case-end">
+    <h2 class="case-title js-case-title" id="case-title"></h2>
+    <p class="case-type js-case-type"></p>
+    <div class="case-actions">
+      <a class="btn btn-primary js-case-contact" href="#site-contact" data-i18n="contactButton">Write to us</a>
+      <button class="btn btn-secondary js-case-next" type="button" data-i18n="caseNext">Next project</button>
+    </div>
+  </div>
+  <div class="case-steps js-case-steps">
+    <button class="case-step js-case-step" type="button" aria-label="Website" data-i18n-label="caseStepSite"></button>
+    <button class="case-step js-case-step" type="button" aria-label="Headline" data-i18n-label="caseStepQuote"></button>
+    <button class="case-step js-case-step" type="button" aria-label="Site sections" data-i18n-label="caseStepSections"></button>
+    <button class="case-step js-case-step" type="button" aria-label="Whole project" data-i18n-label="caseStepAll"></button>
+  </div>
+  <button class="case-close js-case-close" type="button" aria-label="Close project" data-i18n-label="caseClose" autofocus>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+  </button>
+</dialog>

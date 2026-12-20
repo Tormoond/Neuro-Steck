@@ -1,0 +1,366 @@
+/* Відгуки: стос світлих карток у 3D. Рух карток — js/site-reviews.js; тут вигляд,
+   повільне погойдування стосу й великий контурний напис позаду. */
+.site-reviews {
+  --card: min(80vw, 440px); /* ширина картки */
+
+  position: relative;
+  padding: 96px 0 64px;
+  overflow: hidden;
+  overflow: clip;
+  border-top: 1px solid var(--line);
+  background: radial-gradient(90% 60% at 52% 62%, rgb(150 84 24 / 0.34), transparent) var(--background);
+}
+
+.review-head {
+  position: relative;
+}
+
+/* --- Напис позаду --- */
+.review-wall {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding-top: 160px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.review-wall-row {
+  width: max-content;
+  font-size: clamp(110px, 15vw, 230px);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(var(--accent-rgb) / 0.15);
+  animation: review-wall 120s linear infinite paused;
+}
+
+.review-wall-row:last-child {
+  animation-direction: reverse;
+}
+
+@keyframes review-wall {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* --- Стос --- */
+.review-stage {
+  position: relative;
+  height: calc(var(--card) * 1.62);
+  margin-top: 8px;
+  perspective: calc(var(--card) * 2.23);
+  cursor: grab;
+  touch-action: pan-y; /* вбік — гортаємо картки, вгору-вниз — сторінку */
+  user-select: none;
+}
+
+.review-stage.is-dragged {
+  cursor: grabbing;
+}
+
+.review-world {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: rotateX(3deg) rotateY(9deg);
+  transform-style: preserve-3d;
+  animation: review-drift-center 9s ease-in-out infinite alternate paused;
+}
+
+@keyframes review-drift {
+  from {
+    transform: rotateX(2.5deg) rotateY(6deg) rotateZ(-0.8deg);
+  }
+
+  to {
+    transform: rotateX(5deg) rotateY(14deg) rotateZ(0.2deg);
+  }
+}
+
+/* поза екраном і на паузі нічого не рухається */
+.is-live:not(.is-paused) :is(.review-wall-row, .review-world) {
+  animation-play-state: running;
+}
+
+.review-card {
+  position: absolute;
+  top: calc(var(--card) * -0.7);
+  left: calc(var(--card) * -0.5);
+  display: flex;
+  width: var(--card);
+  height: calc(var(--card) * 1.4);
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffaf0, #fbf2e1 55%, #f1e3c8);
+  color: var(--accent-ink);
+  box-shadow: 0 30px 70px rgb(0 0 0 / 0.5);
+  will-change: transform;
+}
+
+/* чим далі картка, тим темніша */
+.review-fog {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #4a331a, #2b1c0c);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* список проєктів ліворуч; на телефон не вміщається */
+.review-side {
+  display: none;
+  flex: none;
+  width: 24cqw;
+  padding: 3.4cqw 1.8cqw;
+  border-right: 1px solid rgb(26 20 10 / 0.1);
+}
+
+.review-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+  margin-bottom: 3.2cqw;
+  padding-left: 1.2cqw;
+  font-size: 2.2cqw;
+  font-weight: 800;
+}
+
+.review-brand svg {
+  width: 1.4cqw;
+  height: 2.1cqw;
+  fill: #b9781c;
+}
+
+.review-link {
+  margin-top: 0.5cqw;
+  padding: 1cqw 1.2cqw;
+  border-radius: 1cqw;
+  color: #5d4f3a;
+  font-size: 1.8cqw;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.review-link.is-current {
+  background-color: #f0d9a8;
+  color: #4d3204;
+  font-weight: 600;
+}
+
+.review-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 7cqw;
+}
+
+.review-title {
+  font-family: var(--font-serif);
+  font-size: 10.5cqw;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.review-type {
+  margin-top: 2cqw;
+  color: #6d5d45;
+  font-size: 4.6cqw;
+  line-height: 1.3;
+}
+
+.review-image {
+  width: 100%;
+  height: 42cqw;
+  margin-top: 5cqw;
+  border-radius: 10px;
+  object-fit: cover;
+  object-position: top;
+}
+
+.review-quote {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 5cqw 0 0;
+}
+
+.review-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 6.6cqw;
+  line-height: 1.22;
+  text-wrap: pretty;
+}
+
+.review-text.is-long {
+  font-size: 5cqw;
+}
+
+.review-author {
+  display: flex;
+  flex-flow: column wrap;
+  gap: 0 1.2cqw;
+  font-size: 4.6cqw;
+  line-height: 1.4;
+}
+
+.review-author b {
+  font-weight: 600;
+}
+
+.review-author span {
+  color: #6d5d45;
+}
+
+/* --- Кнопки --- */
+.review-controls {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.review-button {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background-color: var(--background);
+  color: var(--main);
+  transition: border-color 250ms ease;
+  place-items: center;
+}
+
+.review-button:hover {
+  border-color: var(--accent);
+}
+
+.review-button svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.review-pause > * {
+  grid-area: 1 / 1;
+}
+
+.is-paused .review-pause-on,
+.site-reviews:not(.is-paused) .review-pause-off {
+  display: none;
+}
+
+@keyframes review-drift-center {
+  from {
+    transform: rotateX(2.5deg) rotateY(-4deg) rotateZ(-0.4deg);
+  }
+
+  to {
+    transform: rotateX(5deg) rotateY(4deg) rotateZ(0.4deg);
+  }
+}
+
+/* планшет і ширше: картка лежить, ліворуч у ній список проєктів */
+@media (min-width: 768px) {
+  .site-reviews {
+    --card: max(420px, min(820px, 62vw, (100vh - 275px) / 0.95));
+
+    padding: 112px 0 72px;
+  }
+
+  .review-stage {
+    height: calc(var(--card) * 0.95);
+    margin-top: 0;
+  }
+
+  .review-card {
+    top: calc(var(--card) * -0.375);
+    height: calc(var(--card) * 0.75);
+    border-radius: calc(var(--card) * 0.027);
+  }
+
+  .review-world {
+    top: 56%;
+  }
+
+  .review-side {
+    display: block;
+  }
+
+  .review-main {
+    padding: 3.6cqw 4cqw;
+  }
+
+  .review-title {
+    font-size: 5cqw;
+  }
+
+  .review-type {
+    margin-top: 1.1cqw;
+    font-size: max(13px, 1.9cqw);
+  }
+
+  .review-image {
+    height: 27cqw;
+    margin-top: 2.4cqw;
+    border-radius: 1.6cqw;
+  }
+
+  .review-quote {
+    margin-top: 2.4cqw;
+  }
+
+  .review-text {
+    font-size: 3.9cqw;
+  }
+
+  .review-text.is-long {
+    font-size: max(14px, 2.6cqw);
+  }
+
+  .review-author {
+    flex-direction: row;
+    font-size: max(13px, 1.9cqw);
+  }
+
+  .review-head .site-title {
+    max-width: none;
+  }
+}
+
+/* десктоп: картки в стосі йдуть ще й ліворуч (js/site-reviews.js), тож сам стос правіше */
+@media (min-width: 1280px) {
+  .review-world {
+    left: 55%;
+    animation-name: review-drift;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-wall-row,
+  .review-world {
+    animation: none;
+  }
+
+  .review-pause {
+    display: none;
+  }
+}

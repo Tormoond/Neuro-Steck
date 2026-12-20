@@ -9,7 +9,11 @@
   padding: 120px 0 80px;
   overflow: hidden;
   background: linear-gradient(transparent, var(--background) 38%);
-  text-align: center;
+}
+
+.is-intro-off .site-hero,
+.is-static .site-hero {
+  background: none;
 }
 
 /* Шари глибини: сяйво й вогники пливуть з різною швидкістю (js/site-parallax.js) */
@@ -78,6 +82,11 @@
   opacity: 0.45;
 }
 
+/* на вузькому екрані вогники лягали б на текст */
+.site-hero-orb {
+  display: none;
+}
+
 .site-hero-inner {
   position: relative;
 }
@@ -94,15 +103,16 @@
 }
 
 /* у першому екрані замість рисочки — блискавка */
-.site-hero .site-eyebrow::before {
+.site-hero .site-eyebrow::before,
+.site-hero .site-eyebrow::after {
   display: none;
 }
 
 .site-hero-title {
   max-width: 11em;
-  margin: 20px auto 0;
+  margin: 14px auto 0;
   font-family: var(--font-serif);
-  font-size: 52px;
+  font-size: clamp(46px, 14.4vw, 64px);
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -115,7 +125,7 @@
 
 .site-hero-text {
   max-width: 30em;
-  margin: 24px auto 0;
+  margin: 16px auto 0;
   color: var(--text);
   font-size: 18px;
   text-wrap: balance;
@@ -125,28 +135,54 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
-  margin-top: 36px;
+  gap: 12px;
+  margin-top: 28px;
 }
 
-.is-intro-off .site-hero,
-.is-static .site-hero {
-  background: none;
+/* довгий напис на кнопці може стати у два рядки */
+.site-hero-actions .btn {
+  text-align: center;
 }
 
 @media (min-width: 768px) {
+  .site-hero-orb-2,
+  .site-hero-orb-4 {
+    display: block;
+  }
+
   .site-hero-title {
+    margin-top: 20px;
     font-size: 96px;
   }
 
   .site-hero-text {
+    margin-top: 24px;
     font-size: 21px;
+  }
+
+  .site-hero-actions {
+    gap: 14px;
+    margin-top: 36px;
   }
 }
 
 @media (min-width: 1280px) {
+  .site-hero-orb {
+    display: block;
+  }
+
+  .site-hero-title,
+  .site-hero-text {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
   .site-hero-title {
     font-size: 128px;
+  }
+
+  .site-hero-actions {
+    justify-content: normal;
   }
 }
 

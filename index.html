@@ -29,9 +29,9 @@
     
     <script type="module" crossorigin src="/Neuro-Steck/commonHelpers.js"></script>
     <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/vendor-1258fd73.js">
-    <link rel="stylesheet" href="/Neuro-Steck/assets/index-424c4443.css">
-    <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/journey-62875228.js">
-    <script>if (!document.documentElement.classList.contains('is-intro-off') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ["/Neuro-Steck/assets/journey-scene-297611e9.js","/Neuro-Steck/assets/three-9883a97f.js"].forEach(href => { const link = document.createElement('link'); link.rel = 'modulepreload'; link.crossOrigin = ''; link.href = href; document.head.append(link); }), ["/Neuro-Steck/assets/brass-66f171dc.webp","/Neuro-Steck/assets/studio-env-a08286fe.webp"].forEach(href => { const link = document.createElement('link'); link.rel = 'preload'; link.as = 'image'; link.crossOrigin = 'anonymous'; link.href = href; document.head.append(link); });</script>
+    <link rel="stylesheet" href="/Neuro-Steck/assets/index-825b0048.css">
+    <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/journey-26eae769.js">
+    <script>if (!document.documentElement.classList.contains('is-intro-off') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ["/Neuro-Steck/assets/journey-scene-8a395673.js","/Neuro-Steck/assets/three-9883a97f.js"].forEach(href => { const link = document.createElement('link'); link.rel = 'modulepreload'; link.crossOrigin = ''; link.href = href; document.head.append(link); }), ["/Neuro-Steck/assets/studio-env-a08286fe.webp","/Neuro-Steck/assets/brass-66f171dc.webp"].forEach(href => { const link = document.createElement('link'); link.rel = 'preload'; link.as = 'image'; link.crossOrigin = 'anonymous'; link.href = href; document.head.append(link); });</script>
   </head>
   <body>
     <!-- Екран завантаження «приціл»: лічильник 0–100% у кільці, яке сходиться разом зі справжнім
@@ -232,7 +232,7 @@
   <a class="progress-link js-nav-link" href="#story-power"><span data-i18n="storyPowerCaption">Full Power</span></a>
   <a class="progress-link js-nav-link" href="#story-jobs"><span>2030</span></a>
   <a class="progress-link js-nav-link" href="#services"><span data-i18n="storyNextCaption">The next decade</span></a>
-  <a class="progress-link js-nav-link" href="#about"><span data-i18n="navAbout">About</span></a>
+  <a class="progress-link js-nav-link" href="#about"><span data-i18n="futureCaption">The future</span></a>
 </nav>
 
     <main class="journey js-journey">
@@ -337,29 +337,13 @@
   </div>
 </section>
 
-      <section class="stage about-section" id="about">
+      <!-- Фінал подорожі: далі починається класичний сайт -->
+<section class="stage about-section" id="about">
   <div class="stage-pin">
     <div class="container">
-      <div class="panel panel-wide about-panel js-panel">
-        <div class="about-content">
-          <h2 class="panel-title js-panel-title" data-i18n="aboutTitle">The person behind the light</h2>
-          <p class="panel-text" data-i18n="aboutText">
-            Tell visitors who you are and why you started Neuro-Steck.
-          </p>
-        </div>
-        <picture>
-          <source srcset="/Neuro-Steck/assets/about-portrait-712c8266.webp " type="image/webp" />
-          <img
-            class="about-img"
-            src="/Neuro-Steck/assets/about-portrait-fe12ca13.jpg"
-            alt="Portrait of the Neuro-Steck founder by a tall window"
-            data-i18n-label="aboutPhoto"
-            loading="lazy"
-            decoding="async"
-            width="538"
-            height="813"
-          />
-        </picture>
+      <div class="panel about-panel js-panel">
+        <h2 class="panel-title panel-title-large js-panel-title" data-i18n="futureTitle">The future <em>is here.</em></h2>
+        <p class="panel-text" data-i18n="futureText">Opportunities don't wait. Let's make AI work for your business today.</p>
       </div>
     </div>
   </div>
@@ -368,18 +352,23 @@
     </main>
 
     <div class="site js-site">
-      <!-- Класичний сайт: починається там, де закінчується 3D-подорож -->
-<section class="site-hero" id="site">
-  <!-- Шари глибини (js/site-parallax.js): сяйво й вогники пливуть з різною швидкістю -->
+      <!-- перший екран стоїть на місці, а калькулятор наїжджає на нього (css/site-hero.css) -->
+      <div class="site-cover" id="site">
+        <!-- Класичний сайт: починається там, де закінчується 3D-подорож -->
+<section class="site-hero js-pin">
+  <!-- Шари глибини (js/site-parallax.js): екран закріплений, тож ближчі вогники швидше пливуть угору -->
   <div class="site-hero-depth" aria-hidden="true">
-    <span class="site-hero-glow" data-parallax="0.35"></span>
-    <span class="site-hero-orb site-hero-orb-1" data-parallax="0.6"></span>
-    <span class="site-hero-orb site-hero-orb-2" data-parallax="-0.3"></span>
-    <span class="site-hero-orb site-hero-orb-3" data-parallax="0.25"></span>
+    <span class="site-hero-glow" data-parallax="0"></span>
+    <span class="site-hero-orb site-hero-orb-1" data-parallax="-0.08"></span>
+    <span class="site-hero-orb site-hero-orb-2" data-parallax="-0.35"></span>
+    <span class="site-hero-orb site-hero-orb-3" data-parallax="-0.16"></span>
     <span class="site-hero-orb site-hero-orb-4" data-parallax="-0.5"></span>
-    <span class="site-hero-orb site-hero-orb-5" data-parallax="0.45"></span>
+    <span class="site-hero-orb site-hero-orb-5" data-parallax="-0.04"></span>
+    <!-- світло за курсором миші (js/hero-cursor.js) -->
+    <span class="site-hero-halo js-hero-halo"></span>
+    <span class="site-hero-spark js-hero-spark"></span>
   </div>
-  <div class="container site-hero-inner" data-parallax="0.3" data-parallax-progress>
+  <div class="container site-hero-inner" data-parallax="-0.14" data-parallax-progress>
     <p class="site-eyebrow reveal js-reveal">
       <svg class="site-eyebrow-bolt" aria-hidden="true"><use href="/Neuro-Steck/assets/icons-1ee69144.svg#icon-bolt"></use></svg>
       <span data-i18n="siteEyebrow">AI studio</span>
@@ -395,7 +384,7 @@
   </div>
 </section>
 
-      <!-- «Згаслі» ліди: кожна лампа — група старих контактів, повзунки запалюють їх (js/leads-field.js, js/leads-estimate.js) -->
+        <!-- «Згаслі» ліди: кожна лампа — група старих контактів, повзунки запалюють їх (js/leads-field.js, js/leads-estimate.js) -->
 <section class="site-section site-leads js-leads" id="site-leads">
   <div class="container">
     <div class="site-leads-head">
@@ -426,12 +415,12 @@
 
       <div class="site-leads-field" aria-hidden="true">
         <canvas class="site-leads-canvas js-leads-canvas"></canvas>
-        <p class="site-leads-legend js-leads-legend"></p>
+        <p class="site-leads-legend js-leads-legend js-lang-blur"></p>
       </div>
 
       <p class="site-leads-result" role="status">
-        <span class="site-leads-customers js-leads-customers">60 customers back</span>
-        <span class="site-leads-sum js-leads-sum">€30,000</span>
+        <span class="site-leads-customers js-leads-customers js-lang-blur">60 customers back</span>
+        <span class="site-leads-sum js-leads-sum js-lang-blur">€30,000</span>
       </p>
 
       <div class="site-leads-action">
@@ -446,6 +435,7 @@
   </div>
 </section>
 
+      </div>
       <section class="site-section site-services" id="site-services">
   <div class="container">
     <p class="site-eyebrow reveal js-reveal" data-i18n="navServices">Services</p>

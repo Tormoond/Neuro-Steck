@@ -43,10 +43,13 @@ const preloadScene = () => {
   const { saveData, effectiveType = '' } = navigator.connection ?? {};
   if (saveData || effectiveType.includes('2g') || !('VideoDecoder' in window)) return;
   const [tall, small, wide] = ${films};
+  const load = isFast => {
   const link = document.createElement('link');
   link.rel = 'preload'; link.as = 'fetch'; link.crossOrigin = 'anonymous';
-  link.href = innerWidth / innerHeight < 1.1 ? tall : Math.min(innerWidth, innerHeight) * Math.min(2, devicePixelRatio) < 900 ? small : wide;
+  link.href = innerWidth / innerHeight < 1.1 ? tall : Math.min(innerWidth, innerHeight) * Math.min(2, devicePixelRatio) < 900 || !isFast ? small : wide;
   document.head.append(link);
+  };
+  VideoDecoder.isConfigSupported({ codec: 'avc1.640028', optimizeForLatency: true, hardwareAcceleration: 'prefer-hardware' }).then(({ supported }) => load(supported), () => load(false));
 })();`,
             injectTo: 'head',
           },

@@ -4,9 +4,11 @@ import diveSmallUrl from '../video/dive-small.h264?url';
 import diveTallUrl from '../video/dive-tall.h264?url';
 import diveVideoUrl from '../video/dive-small.mp4';
 import diveTallVideoUrl from '../video/dive-tall.mp4';
-import neuronsUrl from '../video/neurons.mp4';
-import neuronsSmallUrl from '../video/neurons-small.mp4';
-import { canDecodeFrames, createFrameReader } from './film-frames';
+import neuronsUrl from '../video/neurons.h264?url';
+import neuronsSmallUrl from '../video/neurons-small.h264?url';
+import neuronsLiteUrl from '../video/neurons-lite.h264?url';
+import neuronsVideoUrl from '../video/neurons-small.mp4';
+import { canDecodeFrames, createFrameReader, createLoopPlayer, hasFastDecoder } from './film-frames';
 import { STACKED_ASPECT, STATIONS, smooth } from './journey-state';
 
 // Кіно всередині 3D-сцени (Seedance 2.6 у kie.ai, 1080p).
@@ -14,7 +16,8 @@ import { STACKED_ASPECT, STATIONS, smooth } from './journey-state';
 // neurons — живий нейронний простір, що безперервно грає за текстами.
 // Останній кадр польоту збігається з першим кадром нейронів, тому стику не видно.
 const FPS = 24;
-const NEURONS_SPEED = 0.85; // трохи спокійніше, ніж знято: поруч читають текст
+const NEURONS_FPS = 30;
+const LITE_FPS = 15; // комп'ютер без апаратного декодера: рідші кадри, проміжні домальовує відеокарта
 const FILM_ASPECT = 16 / 9;
 const TALL_ASPECT = 800 / 1080; // вертикальна версія польоту: лампа завжди в центрі кадру
 // де нитка лампи по ширині широкого кадру; крок — 1/12 польоту
@@ -148,14 +151,80 @@ const seekDive = async url => {
   };
 };
 
+// Нейрони: { textures: [попередній, поточний], play(now) → перелив 0…1, pause(), rewind() }
+const decodeNeurons = async (url, fps) => {
+  const buffer = await download(url, () => {});
+  const textures = [prepare(new Texture()), prepare(new Texture())];
+  let player = null;
+  await new Promise((resolve, reject) => {
+    player = createLoopPlayer(buffer, CODEC, {
+      fps,
+      onFrame: frame => {
+        // новий кадр лягає на місце старішого, і текстури міняються ролями
+        textures.reverse();
+        textures[1].image = frame;
+        textures[1].needsUpdate = true;
+        resolve();
+      },
+      onError: reject,
+    });
+    player.feed();
+    setTimeout(() => reject(new Error('Decoder is silent')), DECODER_MS);
+  }).catch(error => {
+    player.close();
+    throw error;
+  });
+  return { textures, play: player.play, pause: () => {}, rewind: player.rewind };
+};
+
+// Старий браузер: звичайне відео по колу
+const playNeurons = async url => {
+  const video = await loadVideo(url, true);
+  let isBlocked = false;
+  // енергозбереження на iPhone не дає відео стартувати самому — пробуємо ще раз після дотику
+  window.addEventListener('touchend', () => {
+    isBlocked = false;
+  }, { passive: true });
+  const texture = createTexture(video);
+  return {
+    textures: [texture, texture],
+    play: () => {
+      if (video.paused && !isBlocked) {
+        video.play().catch(({ name }) => {
+          isBlocked = name === 'NotAllowedError';
+        });
+      }
+      return 1;
+    },
+    pause: () => {
+      if (!video.paused) video.pause();
+    },
+    rewind: () => {
+      video.currentTime = 0;
+    },
+  };
+};
+
+const loadNeurons = async () => {
+  if (await canDecodeFrames(CODEC)) {
+    const isFast = await hasFastDecoder(CODEC);
+    const fastUrl = (await needsSmall()) ? neuronsSmallUrl : neuronsUrl;
+    const neurons = await decodeNeurons(isFast ? fastUrl : neuronsLiteUrl, isFast ? NEURONS_FPS : LITE_FPS).catch(() => null);
+    if (neurons) return neurons;
+  }
+  return playNeurons(neuronsVideoUrl);
+};
+
 const isTallScreen = aspect => aspect < STACKED_ASPECT;
-const isSmallScreen = () => Math.min(window.innerWidth, window.innerHeight) * Math.min(2, window.devicePixelRatio) < 900;
+// 720p — для телефонів і для комп'ютерів, де відео декодує процесор (так само вибирає vite.config.js)
+const needsSmall = async () =>
+  Math.min(window.innerWidth, window.innerHeight) * Math.min(2, window.devicePixelRatio) < 900 || !(await hasFastDecoder(CODEC));
 
 // Політ під форму екрана: { isTall, texture, show(progress), close() }
 const loadDive = async (isTall, onPart = () => {}) => {
   let dive = null;
   if (await canDecodeFrames(CODEC)) {
-    const wideUrl = isSmallScreen() ? diveSmallUrl : diveUrl;
+    const wideUrl = (await needsSmall()) ? diveSmallUrl : diveUrl;
     dive = await decodeDive(isTall ? diveTallUrl : wideUrl, onPart).catch(() => null);
   }
   dive ??= await seekDive(isTall ? diveTallVideoUrl : diveVideoUrl);
@@ -167,7 +236,7 @@ export const loadFilm = async onPart => {
   if (saveData || effectiveType.includes('2g')) throw new Error('Slow or limited connection');
   const dive = await inTime(loadDive(isTallScreen(window.innerWidth / window.innerHeight), onPart));
   // нейрони потрібні пізніше: качаємо після польоту, щоб не забирати в нього швидкість
-  const neuronsLoading = loadVideo(isSmallScreen() ? neuronsSmallUrl : neuronsUrl, true).catch(() => null);
+  const neuronsLoading = loadNeurons().catch(() => null);
   return { dive, neuronsLoading };
 };
 
@@ -176,7 +245,9 @@ export const createFilm = ({ dive: firstDive, neuronsLoading }, shared) => {
   const uniforms = {
     uPointer: shared.uPointer,
     uDive: { value: dive.texture },
-    uNeurons: { value: new Texture() },
+    uNeuronsA: { value: new Texture() }, // попередній кадр циклу
+    uNeuronsB: { value: new Texture() }, // поточний
+    uBlend: { value: 1 },
     uCrop: { value: new Vector2(1, 1) },
     uCenter: { value: new Vector2(0.5, 0.5) },
     uCover: { value: new Vector2(1, 1) },
@@ -198,7 +269,7 @@ export const createFilm = ({ dive: firstDive, neuronsLoading }, shared) => {
       depthWrite: false,
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }',
       fragmentShader: `
-        uniform sampler2D uDive, uNeurons;
+        uniform sampler2D uDive, uNeuronsA, uNeuronsB; uniform float uBlend;
         uniform vec2 uPointer, uCrop, uCenter, uCover, uFlipA, uFlipB, uPanA, uPanB;
         uniform vec3 uShade; uniform float uMix, uLeg, uFade, uTurn;
         varying vec2 vUv;
@@ -207,7 +278,8 @@ export const createFilm = ({ dive: firstDive, neuronsLoading }, shared) => {
         vec3 plan(vec2 flip, vec2 pan, float zoom) {
           vec2 p = (vUv - 0.5) * uCover / zoom * 0.95 + uPointer * 0.008;
           p = mix(p, vec2(p.y, -p.x), uTurn) + pan;
-          return texture2D(uNeurons, mirror(p * flip + 0.5)).rgb;
+          vec2 at = mirror(p * flip + 0.5);
+          return mix(texture2D(uNeuronsA, at).rgb, texture2D(uNeuronsB, at).rgb, uBlend);
         }
         void main() {
           vec3 c = vec3(0.0);
@@ -237,21 +309,10 @@ export const createFilm = ({ dive: firstDive, neuronsLoading }, shared) => {
   mesh.renderOrder = -9;
 
   let neurons = null;
-  let isBlocked = false;
-  neuronsLoading.then(video => {
-    neurons = video;
-    if (!video) return;
-    // енергозбереження на iPhone не дає відео стартувати самому — пробуємо ще раз після дотику
-    window.addEventListener('touchend', () => {
-      isBlocked = false;
-    }, { passive: true });
-    video.playbackRate = NEURONS_SPEED;
-    video.defaultPlaybackRate = NEURONS_SPEED;
-    uniforms.uNeurons.value = createTexture(video);
-    // запускаємо декодер заздалегідь, щоб наприкінці польоту не було ривка
-    video.play().then(() => {
-      if (uniforms.uMix.value === 0) video.pause();
-    }, () => {});
+  let isPlaying = false;
+  neuronsLoading.then(loaded => {
+    if (!loaded) return;
+    neurons = loaded;
   });
 
   let aspect = FILM_ASPECT;
@@ -305,23 +366,21 @@ export const createFilm = ({ dive: firstDive, neuronsLoading }, shared) => {
   };
 
   const play = isNeeded => {
-    if (!neurons || isBlocked) return;
-    if (isNeeded && neurons.paused) {
-      neurons.play().catch(({ name }) => {
-        isBlocked = name === 'NotAllowedError';
-      });
-    }
-    if (!isNeeded && !neurons.paused) neurons.pause();
+    if (isNeeded) {
+      uniforms.uBlend.value = neurons.play(performance.now());
+      [uniforms.uNeuronsA.value, uniforms.uNeuronsB.value] = neurons.textures;
+    } else if (isPlaying) neurons?.pause();
+    isPlaying = isNeeded;
   };
 
   // progress — кадр польоту 0…1, u — точка маршруту камери
   const update = (progress, u) => {
     dive.show(progress);
-    const isReady = Boolean(neurons) && neurons.readyState >= 2;
     const portrait = isTallScreen(aspect);
-    const blend = isReady ? smooth(portrait ? 3.4 : 4, portrait ? 4.4 : 4.7, u) : 0;
+    const blend = neurons ? smooth(portrait ? 3.4 : 4, portrait ? 4.4 : 4.7, u) : 0;
     frameAt(progress, blend);
-    if (isReady && blend === 0 && neurons.currentTime !== 0 && neurons.paused) neurons.currentTime = 0;
+    // повернулись до лампи: наступного разу цикл почнеться з кадру, яким закінчується політ
+    if (blend === 0 && isPlaying) neurons.rewind();
     play(blend > 0);
     uniforms.uMix.value = blend;
 

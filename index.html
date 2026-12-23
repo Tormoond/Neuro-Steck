@@ -30,15 +30,18 @@
     <script type="module" crossorigin src="/Neuro-Steck/commonHelpers.js"></script>
     <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/vendor-1258fd73.js">
     <link rel="stylesheet" href="/Neuro-Steck/assets/index-61284b7d.css">
-    <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/journey-2bc8cc16.js">
-    <script>if (!document.documentElement.classList.contains('is-intro-off') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ["/Neuro-Steck/assets/journey-scene-c3727980.js","/Neuro-Steck/assets/three-7df14a0f.js"].forEach(href => { const link = document.createElement('link'); link.rel = 'modulepreload'; link.crossOrigin = ''; link.href = href; document.head.append(link); }), ["/Neuro-Steck/assets/studio-env-a08286fe.webp","/Neuro-Steck/assets/brass-66f171dc.webp"].forEach(href => { const link = document.createElement('link'); link.rel = 'preload'; link.as = 'image'; link.crossOrigin = 'anonymous'; link.href = href; document.head.append(link); }), (() => {
+    <link rel="modulepreload" crossorigin href="/Neuro-Steck/assets/journey-fa617578.js">
+    <script>if (!document.documentElement.classList.contains('is-intro-off') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ["/Neuro-Steck/assets/journey-scene-e0a8ddce.js","/Neuro-Steck/assets/three-52de711d.js"].forEach(href => { const link = document.createElement('link'); link.rel = 'modulepreload'; link.crossOrigin = ''; link.href = href; document.head.append(link); }), ["/Neuro-Steck/assets/brass-66f171dc.webp","/Neuro-Steck/assets/studio-env-a08286fe.webp"].forEach(href => { const link = document.createElement('link'); link.rel = 'preload'; link.as = 'image'; link.crossOrigin = 'anonymous'; link.href = href; document.head.append(link); }), (() => {
   const { saveData, effectiveType = '' } = navigator.connection ?? {};
   if (saveData || effectiveType.includes('2g') || !('VideoDecoder' in window)) return;
   const [tall, small, wide] = ["/Neuro-Steck/assets/dive-tall-a56458ce.h264","/Neuro-Steck/assets/dive-small-93fc64bf.h264","/Neuro-Steck/assets/dive-9a5b9224.h264"];
+  const load = isFast => {
   const link = document.createElement('link');
   link.rel = 'preload'; link.as = 'fetch'; link.crossOrigin = 'anonymous';
-  link.href = innerWidth / innerHeight < 1.1 ? tall : Math.min(innerWidth, innerHeight) * Math.min(2, devicePixelRatio) < 900 ? small : wide;
+  link.href = innerWidth / innerHeight < 1.1 ? tall : Math.min(innerWidth, innerHeight) * Math.min(2, devicePixelRatio) < 900 || !isFast ? small : wide;
   document.head.append(link);
+  };
+  VideoDecoder.isConfigSupported({ codec: 'avc1.640028', optimizeForLatency: true, hardwareAcceleration: 'prefer-hardware' }).then(({ supported }) => load(supported), () => load(false));
 })();</script>
   </head>
   <body>

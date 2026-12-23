@@ -116,3 +116,25 @@
     margin-top: 16px;
   }
 }
+
+/* Планшет в альбомній орієнтації: текст займає свою половину й не заходить на екран-картку */
+@media (min-aspect-ratio: 11/10) and (max-width: 1279px) {
+  .work-section .panel,
+  .services-section .panel {
+    max-width: min(560px, 44%);
+  }
+}
+
+@media (min-aspect-ratio: 11/10) and (max-width: 1279px) and (min-height: 501px) {
+  .work-section .panel-title,
+  .services-section .panel-title {
+    font-size: clamp(30px, 3.6vw, 44px);
+  }
+}
+
+/* Телефон і планшет: панель — окремий шар, тож поява не перемальовує текст щокадру */
+@media (pointer: coarse) {
+  .js-panel {
+    will-change: opacity;
+  }
+}

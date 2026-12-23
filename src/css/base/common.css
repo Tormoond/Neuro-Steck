@@ -83,6 +83,10 @@ body.is-menu-open {
   white-space: nowrap;
 }
 
+.type-line {
+  display: inline-block;
+}
+
 .type-char {
   display: inline-block;
 }

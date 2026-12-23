@@ -18,6 +18,10 @@ if (journeyRef && !document.documentElement.classList.contains('is-static')) {
   const to = (values, start, end, ease = 'none') =>
     timeline.to(state, { ...values, duration: end - start, ease }, start);
 
+  // Кінокадри польоту: від тьмяної лампи до нейронів
+  to({ film: 0.53 }, 0, 120);
+  to({ film: 1 }, 120, 292);
+
   // 1. Наближення, нитка розжарюється
   to({ u: 1 }, 0, 120, 'sine.in');
   to({ heat: 0.4 }, 15, 90, 'power1.in');

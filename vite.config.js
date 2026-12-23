@@ -28,6 +28,9 @@ const preloadScene = () => {
             .filter(({ type, name }) => type === 'asset' && ['studio-env.webp', 'brass.webp'].includes(name))
             .map(({ fileName }) => base + fileName)
         );
+        // кінополіт під форму екрана (так само вибирає js/intro-film.js): качається одразу, а не після 3D
+        const film = name => base + Object.values(bundle).find(file => file.type === 'asset' && file.name === name)?.fileName;
+        const films = JSON.stringify(['dive-tall.h264', 'dive-small.h264', 'dive.h264'].map(film));
         return [
           ...files('journey').map(href => ({
             tag: 'link',
@@ -36,7 +39,15 @@ const preloadScene = () => {
           })),
           {
             tag: 'script',
-            children: `if (!document.documentElement.classList.contains('is-intro-off') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ${scene}.forEach(href => { const link = document.createElement('link'); link.rel = 'modulepreload'; link.crossOrigin = ''; link.href = href; document.head.append(link); }), ${images}.forEach(href => { const link = document.createElement('link'); link.rel = 'preload'; link.as = 'image'; link.crossOrigin = 'anonymous'; link.href = href; document.head.append(link); });`,
+            children: `if (!document.documentElement.classList.contains('is-intro-off') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ${scene}.forEach(href => { const link = document.createElement('link'); link.rel = 'modulepreload'; link.crossOrigin = ''; link.href = href; document.head.append(link); }), ${images}.forEach(href => { const link = document.createElement('link'); link.rel = 'preload'; link.as = 'image'; link.crossOrigin = 'anonymous'; link.href = href; document.head.append(link); }), (() => {
+  const { saveData, effectiveType = '' } = navigator.connection ?? {};
+  if (saveData || effectiveType.includes('2g') || !('VideoDecoder' in window)) return;
+  const [tall, small, wide] = ${films};
+  const link = document.createElement('link');
+  link.rel = 'preload'; link.as = 'fetch'; link.crossOrigin = 'anonymous';
+  link.href = innerWidth / innerHeight < 1.1 ? tall : Math.min(innerWidth, innerHeight) * Math.min(2, devicePixelRatio) < 900 ? small : wide;
+  document.head.append(link);
+})();`,
             injectTo: 'head',
           },
         ];

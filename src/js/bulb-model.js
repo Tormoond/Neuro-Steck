@@ -369,5 +369,12 @@ export const createBulb = shared => {
     brass.needsUpdate = true;
   };
 
-  return { group, update, setTextures };
+  // Лампу показує кіно: від моделі лишаємо тільки світло, що падає на літери назви
+  const hideModel = () => {
+    group.children.forEach(child => {
+      if (!child.isLight) child.visible = false;
+    });
+  };
+
+  return { group, update, setTextures, hideModel };
 };

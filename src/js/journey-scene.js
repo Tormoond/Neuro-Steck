@@ -21,6 +21,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { createBulb } from './bulb-model';
 import { START_DISTANCE, getPose } from './camera-path';
 import { STACKED_ASPECT, STATIONS, isReduced, isTouch, smooth, state } from './journey-state';
+import { createFilm, loadFilm } from './intro-film';
 import { createNeuralSpace } from './neural-space';
 import { createParallax } from './parallax-layers';
 import { loadFirstTextures, loadLaterTextures } from './scene-textures';
@@ -29,26 +30,19 @@ import { createTitle } from './title-letters';
 const FOV = 45;
 const MAX_RATIO = 1.5;
 const MIN_RATIO = isTouch ? 0.8 : 0.65;
+const FILM_MIN_RATIO = isTouch ? 1 : 0.85; // кіно має лишатися чітким: нижче не опускаємось
+const SLOW_FRAME = 0.0205; // середній кадр довший — відеокарта не встигає, с
+const FAST_FRAME = 0.0176; // коротший — є запас
 
 const homePinRef = document.querySelector('#home .stage-pin');
 
-// «Лінза» перед камерою: вигин скла в момент проходу,
-// розмиття й темрява, коли відкрите меню
-const LensShader = {
-  uniforms: {
-    tDiffuse: { value: null },
-    uMenu: { value: 0 },
-    uWarp: { value: 0 },
-    uAspect: { value: 1 },
-  },
-  vertexShader: `
-    varying vec2 vUv;
-    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float uWarp, uAspect, uMenu; varying vec2 vUv;
+// «Лінза»: код спільний для окремого проходу й для фінального кадру кіно
+const LENS = `
+    uniform sampler2D tDiffuse; uniform float uWarp, uAspect, uMenu, uRush; varying vec2 vUv;
+    float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     // дзеркалимо краї, щоб вигин не тягнув смуги з-за меж кадру
     vec3 read(vec2 uv) { return texture2D(tDiffuse, 1.0 - abs(1.0 - abs(uv))).rgb; }
-    void main() {
+    vec3 throughLens(vec2 vUv) {
       vec2 p = vUv - 0.5; float r = length(p * vec2(uAspect, 1.0));
       vec2 bend = p * uWarp * (r * r * 1.5 - 0.38 + sin(r * 26.0 - uWarp * 8.0) * 0.05);
       vec2 split = p * uWarp * r * 0.06;
@@ -66,8 +60,39 @@ const LensShader = {
         vec3 fringe = max(read(uv - split) - c, 0.0) + max(read(uv + split) - c, 0.0);
         c += dot(fringe, vec3(0.33)) * vec3(0.9, 0.42, 0.1);
       }
-      gl_FragColor = vec4(c, 1.0);
-    }`,
+      // політ між слайдами: світло тягнеться від центра до країв, як у русі
+      if (uRush > 0.01) {
+        vec2 reach = p * uRush * smoothstep(0.05, 0.7, r) * 0.3;
+        float jitter = hash(gl_FragCoord.xy);
+        vec3 sum = c, total = vec3(1.0);
+        const float STEPS = ${isTouch ? '6.0' : '9.0'};
+        for (float i = 0.0; i < STEPS; i++) {
+          float k = (i + jitter) / STEPS;
+          // ближчі кроки тепліші, дальші холодніші: легка кольорова облямівка без зайвих вибірок
+          vec3 weight = vec3(1.15 - k * 0.8, 1.0 - k * 0.6, 0.85 - k * 0.4);
+          sum += read(uv - reach * k) * weight;
+          total += weight;
+        }
+        c = sum / total * (1.0 + uRush * r * 0.5);
+      }
+      return c;
+    }`;
+
+// «Лінза» перед камерою: вигин скла в момент проходу,
+// розмиття й темрява, коли відкрите меню
+const LensShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    uMenu: { value: 0 },
+    uWarp: { value: 0 },
+    uRush: { value: 0 },
+    uAspect: { value: 1 },
+  },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `${LENS}
+    void main() { gl_FragColor = vec4(throughLens(vUv), 1.0); }`,
 };
 
 // Віддаємо керування браузеру, щоб підготовка сцени не заморожувала сторінку
@@ -126,6 +151,25 @@ const GradeShader = {
     }`,
 };
 
+// Те саме для кіно, але за один прохід: лінза, віньєтка, зерно й вивід на екран.
+// Сяйво вже зняте у фільмі, тож bloom не потрібен. Удвічі легше для відеокарти,
+// тому картинка лишається в повній роздільності.
+const FilmOutputShader = {
+  uniforms: { ...LensShader.uniforms, uTime: { value: 0 } },
+  vertexShader: LensShader.vertexShader,
+  fragmentShader: `${LENS}
+    uniform float uTime;
+    void main() {
+      vec3 c = throughLens(vUv);
+      vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
+      c *= 1.0 - 0.3 * smoothstep(0.38, 1.15, length(p) / max(1.0, uAspect * 0.62));
+      c += (hash(gl_FragCoord.xy + fract(uTime) * 917.0) - 0.5) * 0.006;
+      gl_FragColor = vec4(max(c, 0.0), 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+};
+
 // Теплі студійні панелі, що відбиваються в металі цоколя й кілець
 const createRoom = () => {
   const room = new Scene();
@@ -146,6 +190,13 @@ const createRoom = () => {
 
 export const initScene = async (canvasRef, context) => {
   const texturesLoading = loadFirstTextures(); // качаються, поки будуємо моделі
+  let isWaitingFilm = false; // усе інше готове — на екрані завантаження видно, як качається фільм
+  const filmLoading = loadFilm(part => {
+    if (isWaitingFilm) report('sceneready', 0.6 + part * 0.2);
+  }).catch(error => {
+    console.warn('Intro film not loaded, 3D bulb instead:', error);
+    return null;
+  });
   const renderer = new WebGLRenderer({ canvas: canvasRef, context });
   // перевірка шейдерів щоразу чекає на відеокарту; вона потрібна лише під час розробки
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
@@ -188,12 +239,17 @@ export const initScene = async (canvasRef, context) => {
   const space = createNeuralSpace(shared);
   report('sceneready', 0.5);
   await pause();
-  scene.add(createParallax(shared), bulb.group, title.group); // space додаємо пізніше, див. «Прогрів»
+  const parallax = createParallax(shared);
+  let film = null;
+  let rush = 0; // розмиття руху між слайдами 0…1
+  let lastU = 0;
+  scene.add(parallax.group, bulb.group, title.group); // space додаємо пізніше, див. «Прогрів»
 
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: isTouch ? 2 : 4 }));
   const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.55, 0.65, 0.9);
-  const lens = new ShaderPass(LensShader);
-  composer.addPass(new RenderPass(scene, camera));
+  let lens = new ShaderPass(LensShader);
+  const world = new RenderPass(scene, camera);
+  composer.addPass(world);
   composer.addPass(bloom);
   composer.addPass(lens);
   const grade = new ShaderPass(GradeShader);
@@ -251,9 +307,10 @@ export const initScene = async (canvasRef, context) => {
     }
 
     space.layout(viewHeight, aspect);
+    film?.layout(aspect);
   };
 
-  const draw = (time, dt) => {
+  const draw = (time, dt, isRehearsal) => {
     const { u } = state;
     getPose(u, camera.position, camera.quaternion);
     const away = 1 - smooth(0, 1.9, u);
@@ -276,26 +333,34 @@ export const initScene = async (canvasRef, context) => {
     const ember = 0.1 + 0.03 * Math.sin(time * 2.1); // тліє, поки не почали гортати
     bulb.update({ heat: Math.max(ember, state.heat), alpha: 1 - state.inside, sparks: state.sparks });
     bulb.group.rotation.z = Math.sin(time * 0.5) * 0.006 * away;
+    if (film && !isRehearsal) film.update(state.film, u);
+    // швидкість польоту між станціями; біля самого тексту картинка завжди різка
+    const between = u > STATIONS.vision ? Math.sin(Math.PI * (u - Math.floor(u))) ** 2 : 0;
+    const speed = Math.min(1, Math.abs(u - lastU) / dt / 1.1) * between;
+    lastU = u;
+    rush += (speed - rush) * Math.min(1, dt * 9);
 
     // Біля нитки «прикриваємо діафрагму»: видно дріт та іскри, а не білу пляму
     const close = smooth(0.6, 1.8, u) * (1 - smooth(3.2, 4, u));
     bloom.strength = 0.5 - close * 0.3;
-    renderer.toneMappingExposure = 1 - close * 0.3;
+    renderer.toneMappingExposure = film ? 1 : 1 - close * 0.3;
 
     title.update(time, state.heat, 1 - smooth(0.8, 1.6, u));
-    space.update(time, state, smooth(2.75, 4.3, u), { x: pointer.sx, y: pointer.sy });
+    space.update(time, state, smooth(2.75, 4.3, u), { x: pointer.sx, y: pointer.sy }, Boolean(film));
 
     // світлий кадр біля нитки — логотип у шапці стає темним
-    document.documentElement.classList.toggle('is-bright', u > brightFrom && state.inside < 0.45);
+    document.documentElement.classList.toggle('is-bright', !film && u > brightFrom && state.inside < 0.45);
 
     // промені — лише поки лампа зовні й розжарена
     bulbCenter.setFromMatrixPosition(bulb.group.matrixWorld).project(camera);
     grade.uniforms.uCenter.value.set(bulbCenter.x * 0.5 + 0.5, bulbCenter.y * 0.5 + 0.5);
-    grade.uniforms.uRays.value = bulbCenter.z < 1 ? state.heat * (1 - state.inside) * (1 - close * 0.4) : 0;
+    grade.uniforms.uRays.value = !film && bulbCenter.z < 1 ? state.heat * (1 - state.inside) * (1 - close * 0.4) : 0;
     grade.uniforms.uTime.value = time;
-    lens.enabled = state.warp > 0.005 || state.menu > 0.01;
+    lens.enabled = Boolean(film) || state.warp > 0.005 || state.menu > 0.01 || rush > 0.01;
+    if (film) lens.uniforms.uTime.value = time;
+    lens.uniforms.uRush.value = rush;
     lens.uniforms.uMenu.value = state.menu;
-    lens.uniforms.uWarp.value = state.warp;
+    lens.uniforms.uWarp.value = state.warp * (film ? 0.2 : 1); // у кіно скло вже справжнє
     composer.render(dt);
   };
 
@@ -306,7 +371,7 @@ export const initScene = async (canvasRef, context) => {
   const drawAs = preset => {
     const current = { ...state };
     Object.assign(state, { u: 0, heat: 0, sparks: 0, warp: 0, inside: 0, menu: 0 }, preset);
-    draw(2, 0.016);
+    draw(2, 0.016, true);
     Object.assign(state, current);
   };
   const firstView = isReduced ? { u: 4.1, inside: 1 } : {};
@@ -323,6 +388,21 @@ export const initScene = async (canvasRef, context) => {
   report('sceneready', 0.6);
   shared.uEnvMap.value = textures.env;
   bulb.setTextures(textures);
+  isWaitingFilm = true;
+  const video = await filmLoading;
+  isWaitingFilm = false;
+  if (video) {
+    film = createFilm(video, shared);
+    film.layout(canvasRef.clientWidth / canvasRef.clientHeight);
+    scene.add(film.mesh);
+    bulb.hideModel();
+    parallax.useFilm();
+    composer.passes.length = 0;
+    lens = new ShaderPass(FilmOutputShader);
+    lens.uniforms.uAspect.value = canvasRef.clientWidth / canvasRef.clientHeight;
+    composer.addPass(world);
+    composer.addPass(lens);
+  }
   const laterLoading = loadLaterTextures().then(later => {
     shared.uSmudge.value = later.smudge;
     shared.uNeurons.value = later.neurons;
@@ -395,6 +475,9 @@ export const initScene = async (canvasRef, context) => {
   let last = performance.now();
   let frames = 0;
   let spent = 0;
+  let slowRounds = 0;
+  let fastRounds = 0;
+  let canRaise = true; // повертаємо роздільність лише раз, щоб вона не гойдалась
   const tick = now => {
     requestAnimationFrame(tick);
     const raw = Math.max(0, (now - last) / 1000);
@@ -411,19 +494,34 @@ export const initScene = async (canvasRef, context) => {
       warmUp = null;
     }
     // подорож прокручена або вимкнена — полотно сховане, не малюємо
-    if (!state.shown) return;
+    if (!state.shown) {
+      film?.pause();
+      return;
+    }
     if (isCovered && document.documentElement.classList.contains('has-loader')) return;
 
     // Адаптивна якість: якщо відеокарта не встигає, зменшуємо роздільність.
     // До малювання: нова роздільність очищає полотно, і кадр одразу малюється наново
     // (інакше браузер показав би порожній кадр — помітне блимання)
-    if (isWarm && raw < 0.25) {
+    // перші секунди після завантаження не рахуємо: там важить ще сам старт сторінки
+    if (isWarm && isTitleDone && raw < 0.1) {
       frames += 1;
       spent += raw;
     }
     if (frames >= 45) {
-      if (spent / frames > 0.0205 && ratio > MIN_RATIO) {
-        ratio = Math.max(MIN_RATIO, ratio * 0.84);
+      const average = spent / frames;
+      const lowest = film ? Math.min(FILM_MIN_RATIO, window.devicePixelRatio) : MIN_RATIO;
+      const highest = Math.min(window.devicePixelRatio, MAX_RATIO);
+      slowRounds = average > SLOW_FRAME ? slowRounds + 1 : 0;
+      fastRounds = average < FAST_FRAME ? fastRounds + 1 : 0;
+      if (slowRounds >= 2 && ratio > lowest) {
+        canRaise = canRaise && ratio === highest;
+        ratio = Math.max(lowest, ratio * 0.84);
+        slowRounds = 0;
+        layout();
+      } else if (fastRounds >= 6 && ratio < highest && canRaise) {
+        canRaise = false;
+        ratio = Math.min(highest, ratio / 0.84);
         layout();
       }
       frames = 0;

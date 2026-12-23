@@ -24,6 +24,7 @@ export const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').m
 
 export const state = {
   u: 0, // позиція камери на маршруті
+  film: 0, // кадр кінопольоту крізь лампу 0…1
   heat: 0, // розжарення нитки 0…1
   sparks: 0, // кількість іскор 0…1
   warp: 0, // заломлення в момент проходу крізь скло

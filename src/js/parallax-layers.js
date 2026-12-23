@@ -113,6 +113,13 @@ const createBackdrop = shared => {
 
 export const createParallax = shared => {
   const group = new Group();
-  group.add(createBackdrop(shared), ...LAYERS.map((layer, i) => createLayer(layer, i, shared)));
-  return group;
+  const backdrop = createBackdrop(shared);
+  const layers = LAYERS.map((layer, i) => createLayer(layer, i, shared));
+  group.add(backdrop, ...layers);
+  // у кіно вже є справжній фон і розмиті порошинки: лишаємо тільки дрібний пил
+  const useFilm = () => {
+    backdrop.visible = false;
+    layers.at(-1).visible = false;
+  };
+  return { group, useFilm };
 };

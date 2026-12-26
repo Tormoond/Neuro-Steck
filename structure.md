@@ -66,11 +66,13 @@ project-name/
 ├── .prettierrc.json            # форматування коду
 ├── package.json
 ├── vite.config.js
-├── README.md
 └── structure.md                # цей файл
 ```
 
 Папки `node_modules/` і `dist/` генеруються автоматично й не комітяться.
+
+`README.md` навмисно немає: за публічною адресою має відкриватися сайт, а не опис
+(див. розділ 9).
 
 ---
 
@@ -303,7 +305,7 @@ indent_size = 2
   "scripts": {
     "dev": "vite",
     "build": "vite build --base=/REPO-NAME/",
-    "preview": "vite preview"
+    "preview": "vite preview --base=/REPO-NAME/"
   },
   "devDependencies": {
     "vite": "^4.5.2",
@@ -316,7 +318,8 @@ indent_size = 2
 }
 ```
 
-`--base=/REPO-NAME/` має збігатися з назвою репозиторію на GitHub.
+`--base=/REPO-NAME/` має збігатися з назвою репозиторію на GitHub — і в `build`, і
+в `preview`. Інакше сайт відкриється без стилів і скриптів.
 
 ### `vite.config.js`
 
@@ -326,12 +329,18 @@ import glob from 'glob';
 import injectHTML from 'vite-plugin-html-inject';
 import FullReload from 'vite-plugin-full-reload';
 
+// Сайт відкриваємо саме в Google Chrome — окремим вікном, а не всередині редактора
+const CHROME = { win32: 'chrome', darwin: 'google chrome' }[process.platform] ?? 'google-chrome';
+
 export default defineConfig(({ command }) => {
+  if (command === 'serve') process.env.BROWSER = CHROME;
   return {
     define: {
       [command === 'serve' ? 'global' : '_global']: {},
     },
     root: 'src',
+    server: { open: true }, // npm run dev одразу відкриває сайт
+    preview: { open: true },
     build: {
       sourcemap: true,
       rollupOptions: {
@@ -360,6 +369,9 @@ name: Build and deploy to GitHub Pages
 on:
   push:
     branches: [main]
+
+permissions:
+  contents: write # дозвіл записати зібраний сайт у гілку gh-pages
 
 jobs:
   build-and-deploy:
@@ -415,7 +427,40 @@ dist-ssr
 
 ```bash
 npm install       # встановити залежності
-npm run dev       # локальний сервер розробки
+npm run dev       # запускає сайт і одразу відкриває його в Google Chrome
 npm run build     # збірка в dist/
-npm run preview   # перегляд зібраної версії
+npm run preview   # відкриває в Chrome зібрану версію (спершу npm run build)
 ```
+
+- `npm run dev` відкриває `http://localhost:5173/`. Якщо порт зайнятий, Vite бере
+  наступний вільний. Після збереження файлу сторінка оновлюється сама.
+- Зупинити сервер — `Ctrl + C` у терміналі.
+- Google Chrome має бути встановлений. Інший браузер — константа `CHROME` у
+  `vite.config.js`.
+
+---
+
+## 9. Публікація: одразу сайт, а не опис
+
+Після `git push` у `main` файл `.github/workflows/deploy.yml` сам збирає проєкт і
+кладе готовий сайт із `dist/` у гілку `gh-pages`.
+
+Одноразове налаштування на GitHub:
+
+1. **Settings → Pages → Source:** `Deploy from a branch`, гілка `gh-pages`, папка
+   `/ (root)`. Не `main`: там вихідний код, і GitHub може показати замість сайту
+   опис.
+2. **Головна сторінка репозиторію → About (шестерня) → Website:** позначити
+   `Use your GitHub Pages website`. Посилання на сайт з'явиться вгорі праворуч.
+
+Адреси:
+
+| Адреса                              | Що відкриється                 |
+| ----------------------------------- | ------------------------------ |
+| `https://USERNAME.github.io/REPO-NAME/` | **сайт** — цю адресу давати людям |
+| `https://github.com/USERNAME/REPO-NAME` | код проєкту, сайту тут не буде  |
+
+Для Neuro-Steck: <https://tormoond.github.io/Neuro-Steck/>.
+
+Перевірка після публікації: дочекатися зеленої позначки у вкладці **Actions** і
+відкрити адресу сайту. Якщо видно стару версію — `Ctrl + F5`.

@@ -59,12 +59,18 @@ const preloadScene = () => {
   };
 };
 
+// Сайт відкриваємо саме в Google Chrome — окремим вікном, а не всередині редактора
+const CHROME = { win32: 'chrome', darwin: 'google chrome' }[process.platform] ?? 'google-chrome';
+
 export default defineConfig(({ command }) => {
+  if (command === 'serve') process.env.BROWSER = CHROME;
   return {
     define: {
       [command === 'serve' ? 'global' : '_global']: {},
     },
     root: 'src',
+    server: { open: true }, // npm run dev одразу відкриває сайт
+    preview: { open: true },
     json: { stringify: true },
     build: {
       sourcemap: false, // карти коду не потрібні на сайті: збірка на ~3.7 МБ менша
